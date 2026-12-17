@@ -98,6 +98,10 @@ save_figure("figure_05_temperature_within_season", function() {
     abline(h = 70, lty = 2)
     grid(col = "#E5E5E5")
   }
+  par(fig = c(0, 1, 0, 1), new = TRUE, mar = c(0, 0, 0, 0))
+  plot.new()
+  legend("topright", legend = c("Low cloud 0-10%", "Low cloud 11-50%", "Low cloud over 50%"),
+         col = cloud_colors, pch = 16, bty = "n", cex = 0.78, inset = c(0.01, 0.035))
   mtext("Warmer evenings score higher within every season", outer = TRUE,
         cex = 1.15, font = 2, line = 0.4)
   mtext(figure_caption, outer = TRUE, side = 1, adj = 0, cex = 0.72, col = "#555555")
