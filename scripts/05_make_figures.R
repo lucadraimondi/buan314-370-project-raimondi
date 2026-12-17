@@ -15,13 +15,16 @@ save_figure("figure_01_score_distribution", function() {
   counts <- hist(score, breaks = breaks, plot = FALSE)$counts
   colors <- ifelse(breaks[-length(breaks)] >= 70,
                    score_colors["at_least_70"], score_colors["below_70"])
-  barplot(
+  bars <- barplot(
     counts, names.arg = breaks[-length(breaks)], col = colors, border = "white",
     xlab = "Sunset day score (0-100)", ylab = "Days",
     main = "Sunsets cluster as dull or good, with a thin middle"
   )
-  abline(v = 14.5, lty = 2, lwd = 2)
-  text(14.7, max(counts) * 0.94, "Beautiful cutoff = 70", adj = 0)
+  # Barplot x positions are not score units: place the line at the left
+  # edge of the 70-74 bin, where the bar color changes.
+  cutoff_x <- bars[breaks[-length(breaks)] == 70] - 0.5
+  abline(v = cutoff_x, lty = 2, lwd = 2)
+  text(cutoff_x + 0.2, max(counts) * 0.94, "Beautiful\ncutoff = 70", adj = 0)
   grid(nx = NA, ny = NULL, col = "#E5E5E5")
   add_caption()
 })
@@ -88,12 +91,12 @@ save_figure("figure_05_temperature_within_season", function() {
   for (s in season_levels) {
     rows <- analysis$season == s
     plot(
-      analysis$temperature_2m[rows], score[rows], pch = 16, cex = 0.55,
+      analysis$temperature_2m[rows] * 9 / 5 + 32, score[rows], pch = 16, cex = 0.55,
       col = adjustcolor(cloud_colors[as.character(cloud_group[rows])], alpha.f = 0.55),
-      xlab = "Temperature at sunset (C)", ylab = "Day score",
+      xlab = "Temperature at sunset (F)", ylab = "Day score",
       main = s, ylim = c(0, 95)
     )
-    lines(lowess(analysis$temperature_2m[rows], score[rows], f = 0.45),
+    lines(lowess(analysis$temperature_2m[rows] * 9 / 5 + 32, score[rows], f = 0.45),
           lwd = 2.5, col = "#111111")
     abline(h = 70, lty = 2)
     grid(col = "#E5E5E5")
