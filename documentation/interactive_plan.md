@@ -7,7 +7,7 @@
 | 3. Winning frame | Q3 | Static bars | None | None | Four frame-win shares |
 | 4. Low cloud and score | Q7, Q10 | Interactive scatter | Toggle seasons, hover points, zoom | Visible points and season summary | Date, season, low cloud, day score |
 | 5. Temperature within season | Q11 | Interactive small multiples | Select season and low-cloud group | Panels, median score, share at least 70 | Season, temperature, low cloud, day score |
-| 6. Correlation heat map | Q14 | Interactive heat map | Hover cells and select a variable | Highlighted row/column and ranked correlations | 13 x 13 correlation matrix |
+| 6. Correlation heat map | Q14 | Interactive correlation chart | Hover drivers and toggle overall/within-season | Visible correlation series and ranked values | 12 overall and within-season correlations |
 | 7. Score bands by season | Q12 | Static stacked bars | None | None | Season-by-band shares and counts |
 
 ## Explorer

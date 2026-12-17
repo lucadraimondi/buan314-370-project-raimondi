@@ -1,161 +1,281 @@
-# BUAN-314 sunset project: Part 7 figure prototypes
-# King runs this after scripts/03_clean_join.R and scripts/04_explore_descriptive.R.
+# BUAN-314 sunset project: Part 7 figures, ggplot2 redesign
+# Design consultation with Claude, Dec 16, 2026. King runs this script.
 
 source("scripts/figure_style.R")
 
 analysis <- read.csv("data/processed/analysis_daily.csv", stringsAsFactors = FALSE)
 analysis$date <- as.Date(analysis$date)
 analysis$season <- factor(analysis$season, levels = season_levels)
+analysis$temperature_f <- analysis$temperature_2m * 9 / 5 + 32
+analysis$score_band <- cut(
+  analysis$day_score_60_30_10,
+  breaks = c(-Inf, 60, 70, 80, Inf),
+  labels = band_levels,
+  right = FALSE
+)
+analysis$low_cloud_group <- cut(
+  analysis$cloud_cover_low,
+  breaks = c(-Inf, 10, 50, Inf),
+  labels = cloud_levels,
+  right = TRUE
+)
 stopifnot(nrow(analysis) == 953)
-score <- analysis$day_score_60_30_10
 
-# Figure 1: distribution
-save_figure("figure_01_score_distribution", function() {
-  breaks <- seq(0, 90, by = 5)
-  counts <- hist(score, breaks = breaks, plot = FALSE)$counts
-  colors <- ifelse(breaks[-length(breaks)] >= 70,
-                   score_colors["at_least_70"], score_colors["below_70"])
-  bars <- barplot(
-    counts, names.arg = breaks[-length(breaks)], col = colors, border = "white",
-    xlab = "Sunset day score (0-100)", ylab = "Days",
-    main = "Sunsets cluster as dull or good, with a thin middle"
-  )
-  # Barplot x positions are not score units: place the line at the left
-  # edge of the 70-74 bin, where the bar color changes.
-  cutoff_x <- bars[breaks[-length(breaks)] == 70] - 0.5
-  abline(v = cutoff_x, lty = 2, lwd = 2)
-  text(cutoff_x + 0.2, max(counts) * 0.94, "Beautiful\ncutoff = 70", adj = 0)
-  grid(nx = NA, ny = NULL, col = "#E5E5E5")
-  add_caption()
-})
+caption_953 <- "Source: HPWREN photos and ERA5/Open-Meteo weather; n = 953 days."
+beautiful_n <- sum(analysis$day_score_60_30_10 >= 70)
+beautiful_share <- mean(analysis$day_score_60_30_10 >= 70) * 100
 
-# Figure 2: season boxplots with individual days
-save_figure("figure_02_score_by_season", function() {
-  boxplot(
-    score ~ analysis$season, col = season_colors, border = "#333333",
-    xlab = "Season", ylab = "Sunset day score (0-100)",
-    main = "Winter and fall sunsets beat spring and summer", ylim = c(0, 95)
+# Figure 1: score distribution
+figure_01 <- ggplot(analysis, aes(day_score_60_30_10, fill = score_band)) +
+  geom_histogram(binwidth = 5, boundary = 0, colour = "white", linewidth = 0.3) +
+  geom_vline(xintercept = 70, colour = ink, linetype = "dashed", linewidth = 0.4) +
+  annotate(
+    "text", x = 71, y = 285, label = "Beautiful (70+)",
+    hjust = 0, colour = ink, size = 3.4
+  ) +
+  annotate(
+    "text", x = 79, y = 225,
+    label = sprintf("%.1f%% of evenings\n(%d of 953)", beautiful_share, beautiful_n),
+    colour = ink, size = 3.6, lineheight = 1.05
+  ) +
+  scale_fill_manual(values = band_colors, drop = FALSE) +
+  scale_x_continuous(limits = c(0, 92), breaks = seq(0, 90, 10)) +
+  labs(
+    title = "Sunsets cluster as dull or good, with a thin middle",
+    subtitle = "Day score, 0 to 100, one point per evening. No day scored 90 or higher.",
+    x = "Day score (0 to 100)", y = "Evenings",
+    caption = "Source: HPWREN photos; n = 953 photographed days."
+  ) +
+  theme_sunset()
+save_figure(figure_01, "figure_01_score_distribution")
+
+# Figure 2: jittered scores by season
+season_summary <- do.call(rbind, lapply(season_levels, function(s) {
+  rows <- analysis$season == s
+  data.frame(
+    season = factor(s, levels = season_levels),
+    n = sum(rows),
+    share_beautiful = mean(analysis$day_score_60_30_10[rows] >= 70) * 100
   )
-  set.seed(314)
-  points(
-    jitter(as.integer(analysis$season), amount = 0.16), score,
-    pch = 16, cex = 0.35, col = adjustcolor("#222222", alpha.f = 0.18)
-  )
-  abline(h = 70, lty = 2, lwd = 1.5)
-  medians <- tapply(score, analysis$season, median)
-  text(1:4, medians + 4, sprintf("median %.1f", medians), cex = 0.85)
-  grid(nx = NA, ny = NULL, col = "#E5E5E5")
-  add_caption()
-})
+}))
+season_labels <- setNames(
+  sprintf("%s\nn = %d", season_summary$season, season_summary$n),
+  season_summary$season
+)
+set.seed(314)
+figure_02 <- ggplot(analysis, aes(season, day_score_60_30_10, colour = season)) +
+  geom_hline(yintercept = 70, colour = ink, linetype = "dashed", linewidth = 0.4) +
+  geom_jitter(width = 0.25, height = 0, alpha = 0.38, size = 1.3) +
+  geom_text(
+    data = season_summary,
+    aes(season, 97, label = sprintf("%.0f%% at 70+", share_beautiful)),
+    inherit.aes = FALSE, colour = ink, fontface = "bold", size = 3.8
+  ) +
+  annotate(
+    "text", x = 4.45, y = 73, label = "Beautiful (70+)",
+    hjust = 1, colour = ink, size = 3.1
+  ) +
+  scale_colour_manual(values = season_colors, guide = "none") +
+  scale_x_discrete(labels = season_labels) +
+  scale_y_continuous(limits = c(0, 102), breaks = seq(0, 100, 20)) +
+  labs(
+    title = "Winter and fall produce the most beautiful sunsets",
+    subtitle = "Each dot is one evening; labels show the share scoring at least 70.",
+    x = NULL, y = "Day score (0 to 100)",
+    caption = "Source: HPWREN photos; n = 953 photographed days."
+  ) +
+  theme_sunset()
+save_figure(figure_02, "figure_02_score_by_season")
 
 # Figure 3: winning frame
-save_figure("figure_03_winning_frame", function() {
-  frame_vars <- c("score_minus_5", "score_sunset", "score_plus_10", "score_plus_20")
-  complete <- analysis[complete.cases(analysis[, frame_vars]), ]
-  winners <- max.col(complete[, frame_vars], ties.method = "first")
-  shares <- tabulate(winners, nbins = 4) / nrow(complete) * 100
-  bars <- barplot(
-    shares, names.arg = c("-5 min", "Sunset", "+10 min", "+20 min"),
-    col = c("#999999", "#E69F00", "#56B4E9", "#CC79A7"), border = "white",
-    xlab = "Frame relative to sunset", ylab = "Days when frame scored highest (%)",
-    main = "The glow usually peaks 20 minutes after sunset", ylim = c(0, 58)
-  )
-  text(bars, shares + 1.5, sprintf("%.1f%%", shares))
-  grid(nx = NA, ny = NULL, col = "#E5E5E5")
-  add_caption("Source: HPWREN Theatre District LLN photos; n = 951 days with all four frames.")
-})
+frame_vars <- c("score_minus_5", "score_sunset", "score_plus_10", "score_plus_20")
+frame_labels <- c("-5 min", "Sunset", "+10 min", "+20 min")
+complete_frames <- analysis[complete.cases(analysis[, frame_vars]), ]
+winning_frame <- max.col(complete_frames[, frame_vars], ties.method = "first")
+frame_summary <- data.frame(
+  frame = factor(frame_labels, levels = rev(frame_labels)),
+  share = tabulate(winning_frame, nbins = 4) / nrow(complete_frames) * 100
+)
+frame_summary$highlight <- frame_summary$share == max(frame_summary$share)
+figure_03 <- ggplot(frame_summary, aes(share, frame, fill = highlight)) +
+  geom_col(width = 0.58) +
+  geom_text(
+    aes(label = sprintf("%.1f%%", share)),
+    hjust = -0.12, colour = ink, size = 3.8
+  ) +
+  scale_fill_manual(values = c("FALSE" = "#bdbdbd", "TRUE" = beautiful_color),
+                    guide = "none") +
+  scale_x_continuous(limits = c(0, 58), breaks = NULL) +
+  labs(
+    title = "The glow usually peaks 20 minutes after sunset",
+    subtitle = "Share of days when each frame scored highest; -5 is not in the day score.",
+    x = NULL, y = NULL,
+    caption = "Source: HPWREN photos; n = 951 days with all four frames."
+  ) +
+  theme_sunset() +
+  theme(panel.grid.major.y = element_blank(), axis.line.x = element_blank())
+save_figure(figure_03, "figure_03_winning_frame")
 
-# Figure 4: low cloud, score, and season
-save_figure("figure_04_low_cloud_score_season", function() {
-  plot(
-    analysis$cloud_cover_low, score, pch = 16, cex = 0.55,
-    col = adjustcolor(season_colors[as.character(analysis$season)], alpha.f = 0.48),
-    xlab = "Low cloud cover at sunset (%)", ylab = "Sunset day score (0-100)",
-    main = "Low cloud blocks the sunset in every season", ylim = c(0, 95)
-  )
-  lines(lowess(analysis$cloud_cover_low, score, f = 0.35), lwd = 3, col = "#111111")
-  abline(h = 70, lty = 2)
-  legend("topright", legend = season_levels, col = season_colors, pch = 16,
-         bty = "n", title = "Season")
-  grid(col = "#E5E5E5")
-  add_caption()
-})
+# Figure 4: low cloud by season, with all evenings behind each panel
+background <- analysis
+background$season <- NULL
+figure_04 <- ggplot(analysis, aes(cloud_cover_low, day_score_60_30_10)) +
+  geom_point(
+    data = background,
+    aes(cloud_cover_low, day_score_60_30_10),
+    inherit.aes = FALSE, colour = "#e0e0e0", alpha = 0.55, size = 0.9
+  ) +
+  geom_point(aes(colour = season), alpha = 0.52, size = 1.1) +
+  geom_smooth(method = "lm", se = FALSE, colour = ink, linewidth = 0.6) +
+  geom_hline(yintercept = 70, colour = ink, linetype = "dashed", linewidth = 0.35) +
+  facet_wrap(~season, nrow = 2) +
+  scale_colour_manual(values = season_colors, guide = "none") +
+  scale_x_continuous(limits = c(0, 100), breaks = c(0, 25, 50, 75, 100)) +
+  scale_y_continuous(limits = c(0, 95), breaks = c(0, 25, 50, 75)) +
+  labs(
+    title = "Low cloud blocks the sunset in every season",
+    subtitle = "Gray dots are all evenings; colored dots and lines show each season.",
+    x = "Low cloud cover at sunset (%)", y = "Day score (0 to 100)",
+    caption = caption_953
+  ) +
+  theme_sunset()
+save_figure(figure_04, "figure_04_low_cloud_score_season", height = 4.8)
 
-# Figure 5: temperature within season, colored by low-cloud amount
-save_figure("figure_05_temperature_within_season", function() {
-  par(mfrow = c(2, 2), mar = c(3.7, 3.9, 2.4, 0.7), oma = c(2.0, 0, 3.6, 0), mgp = c(2.2, 0.7, 0))
-  cloud_group <- cut(
-    analysis$cloud_cover_low, breaks = c(-Inf, 10, 50, Inf),
-    labels = names(cloud_colors)
+# Figure 5: temperature in Fahrenheit by season and low-cloud group
+figure_05 <- ggplot(
+  analysis,
+  aes(temperature_f, day_score_60_30_10, colour = low_cloud_group)
+) +
+  geom_point(alpha = 0.38, size = 1) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 0.7) +
+  geom_hline(yintercept = 70, colour = ink, linetype = "dashed", linewidth = 0.35) +
+  facet_wrap(~season, nrow = 2) +
+  scale_colour_manual(values = cloud_colors) +
+  scale_y_continuous(limits = c(0, 95), breaks = c(0, 25, 50, 75)) +
+  labs(
+    title = "Warmer evenings score higher within every season",
+    subtitle = "Lines are fitted separately for each low-cloud group.",
+    x = "Temperature at sunset (F)", y = "Day score (0 to 100)",
+    caption = caption_953
+  ) +
+  theme_sunset()
+save_figure(figure_05, "figure_05_temperature_within_season", height = 4.8)
+
+# Figure 6: overall versus within-season correlations
+drivers <- data.frame(
+  variable = c(
+    "cloud_cover_low", "cloud_cover", "relative_humidity_2m",
+    "aerosol_optical_depth", "temperature_2m", "dew_point_2m",
+    "wind_speed_10m", "cloud_cover_mid", "pm2_5",
+    "pressure_3h_change", "visibility_miles_san", "cloud_cover_high"
+  ),
+  label = c(
+    "Low cloud", "Total cloud", "Humidity", "Aerosol depth",
+    "Temperature", "Dew point", "Wind speed", "Mid cloud", "PM2.5",
+    "Pressure change", "Visibility", "High cloud"
+  ),
+  stringsAsFactors = FALSE
+)
+correlation_summary <- do.call(rbind, lapply(seq_len(nrow(drivers)), function(i) {
+  variable <- drivers$variable[i]
+  overall <- cor(
+    analysis[[variable]], analysis$day_score_60_30_10,
+    use = "pairwise.complete.obs"
   )
-  for (s in season_levels) {
+  within <- mean(vapply(season_levels, function(s) {
     rows <- analysis$season == s
-    plot(
-      analysis$temperature_2m[rows] * 9 / 5 + 32, score[rows], pch = 16, cex = 0.55,
-      col = adjustcolor(cloud_colors[as.character(cloud_group[rows])], alpha.f = 0.55),
-      xlab = "Temperature at sunset (F)", ylab = "Day score",
-      main = s, ylim = c(0, 95)
+    cor(
+      analysis[[variable]][rows], analysis$day_score_60_30_10[rows],
+      use = "pairwise.complete.obs"
     )
-    lines(lowess(analysis$temperature_2m[rows] * 9 / 5 + 32, score[rows], f = 0.45),
-          lwd = 2.5, col = "#111111")
-    abline(h = 70, lty = 2)
-    grid(col = "#E5E5E5")
-  }
-  par(fig = c(0, 1, 0, 1), new = TRUE, mar = c(0, 0, 0, 0))
-  plot.new()
-  legend("top", legend = c("Low cloud 0-10%", "Low cloud 11-50%", "Low cloud over 50%"),
-         col = cloud_colors, pch = 16, bty = "n", cex = 0.78, horiz = TRUE, inset = c(0, 0.045))
-  mtext("Warmer evenings score higher within every season", outer = TRUE,
-        cex = 1.15, font = 2, line = 0.4)
-  mtext(figure_caption, outer = TRUE, side = 1, adj = 0, cex = 0.72, col = "#555555")
-}, height = 5.8)
-
-# Figure 6: correlation heat map
-save_figure("figure_06_correlation_heatmap", function() {
-  vars <- c("day_score_60_30_10", "cloud_cover", "cloud_cover_low", "cloud_cover_mid",
-            "cloud_cover_high", "relative_humidity_2m", "dew_point_2m",
-            "temperature_2m", "pressure_3h_change", "wind_speed_10m",
-            "visibility_miles_san", "pm2_5", "aerosol_optical_depth")
-  labels <- c("Day score", "Cloud total", "Cloud low", "Cloud mid", "Cloud high",
-              "Humidity", "Dew point", "Temperature", "Pressure change", "Wind",
-              "Visibility", "PM2.5", "Aerosol depth")
-  mat <- cor(analysis[, vars], use = "pairwise.complete.obs")
-  par(mar = c(8, 8, 4.2, 1.2))
-  image(
-    x = seq_len(ncol(mat)), y = seq_len(nrow(mat)),
-    z = t(mat[nrow(mat):1, ]),
-    col = colorRampPalette(c("#2166ac", "white", "#b2182b"))(101),
-    zlim = c(-1, 1), axes = FALSE, xlab = "", ylab = "",
-    main = "Low cloud is the strongest weather signal"
+  }, numeric(1)))
+  data.frame(label = drivers$label[i], overall = overall, within = within)
+}))
+correlation_summary <- correlation_summary[order(correlation_summary$overall), ]
+correlation_summary$label <- factor(
+  correlation_summary$label, levels = correlation_summary$label
+)
+figure_06 <- ggplot(correlation_summary, aes(y = label)) +
+  geom_vline(xintercept = 0, colour = ink, linewidth = 0.4) +
+  geom_segment(
+    aes(x = overall, xend = within, yend = label),
+    colour = "#c9c9c9", linewidth = 0.8
+  ) +
+  geom_point(aes(x = overall, colour = "Overall"), size = 2.8) +
+  geom_point(
+    aes(x = within, colour = "Average within season"),
+    shape = 21, fill = "white", size = 2.8, stroke = 0.8
+  ) +
+  geom_text(
+    aes(
+      x = overall + ifelse(overall >= 0, 0.025, -0.025),
+      label = sprintf("%.2f", overall),
+      hjust = ifelse(overall >= 0, 0, 1)
+    ),
+    colour = ink, size = 3.1
+  ) +
+  scale_colour_manual(values = c(
+    "Overall" = beautiful_color,
+    "Average within season" = ink
+  )) +
+  scale_x_continuous(limits = c(-0.62, 0.48), breaks = seq(-0.6, 0.4, 0.2)) +
+  labs(
+    title = "Low cloud is the strongest weather signal",
+    subtitle = "Orange dots are overall correlations; hollow dots average within-season correlations.",
+    x = "Correlation with day score", y = NULL,
+    caption = "Source: HPWREN photos, ERA5/Open-Meteo, and SAN visibility; n = 953 days."
+  ) +
+  theme_sunset() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.major.x = element_line(colour = "#e7e7e7", linewidth = 0.3)
   )
-  axis(1, at = seq_len(ncol(mat)), labels = labels, las = 2, cex.axis = 0.78)
-  axis(2, at = seq_len(nrow(mat)), labels = rev(labels), las = 2, cex.axis = 0.78)
-  for (i in seq_len(nrow(mat))) {
-    for (j in seq_len(ncol(mat))) {
-      text(j, nrow(mat) - i + 1, sprintf("%.2f", mat[i, j]), cex = 0.58)
-    }
-  }
-  mtext(figure_caption, side = 1, line = 6.7, adj = 0, cex = 0.72, col = "#555555")
-}, height = 5.8)
+save_figure(figure_06, "figure_06_correlation_summary", height = 4.8)
 
-# Figure 7: score bands by season
-save_figure("figure_07_score_band_by_season", function() {
-  par(mar = c(5.2, 5.2, 4.2, 8.2), xpd = TRUE)
-  band <- cut(
-    score, breaks = c(-Inf, 15, 60, 70, 80, Inf),
-    labels = c("Dull <15", "Muted 15-59", "Okay 60-69", "Good 70-79", "Excellent 80+"),
-    right = FALSE
+# Figure 7: horizontal score-band shares by season
+band_summary <- do.call(rbind, lapply(season_levels, function(s) {
+  rows <- analysis$season == s
+  do.call(rbind, lapply(band_levels, function(b) {
+    data.frame(
+      season = factor(s, levels = rev(season_levels)),
+      score_band = factor(b, levels = band_levels),
+      share = mean(analysis$score_band[rows] == b) * 100
+    )
+  }))
+}))
+band_summary <- band_summary[order(band_summary$season, band_summary$score_band), ]
+band_summary$label_position <- ave(
+  band_summary$share, band_summary$season,
+  FUN = function(x) cumsum(x) - x / 2
+)
+band_summary$label <- ifelse(
+  band_summary$share >= 8,
+  sprintf("%.0f%%", band_summary$share),
+  ""
+)
+band_summary$text_colour <- ifelse(
+  band_summary$score_band %in% c("70-79", "80-89"), "white", ink
+)
+figure_07 <- ggplot(band_summary, aes(share, season, fill = score_band)) +
+  geom_col(width = 0.58, colour = "white", linewidth = 0.8) +
+  geom_text(
+    aes(x = label_position, label = label, colour = text_colour),
+    inherit.aes = FALSE, fontface = "bold", size = 3.5
+  ) +
+  scale_fill_manual(values = band_colors, drop = FALSE) +
+  scale_colour_identity() +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 20)) +
+  labs(
+    title = "Good sunsets are a winter and fall product",
+    subtitle = "Score-band shares within each season; no day scored 90 or higher.",
+    x = "Share of evenings (%)", y = NULL,
+    caption = "Source: HPWREN photos; n = 953 photographed days."
+  ) +
+  theme_sunset() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.major.x = element_line(colour = "#e7e7e7", linewidth = 0.3)
   )
-  shares <- prop.table(table(band, analysis$season), margin = 2) * 100
-  barplot(
-    shares, col = c("#666666", "#BBBBBB", "#E69F00", "#CC79A7", "#7B3294"),
-    border = "white", xlab = "Season", ylab = "Share of days (%)",
-    main = "Good sunsets are a winter and fall product",
-    legend.text = rownames(shares),
-    args.legend = list(x = 4.65, y = 100, bty = "n", cex = 0.78)
-  )
-  add_caption()
-})
+save_figure(figure_07, "figure_07_score_band_by_season")
 
-cat("Part 7 figures written to output/figures/ as PNG and PDF.\n")
-cat("Figures: distribution, season, winning frame, low cloud, temperature, correlation, score bands.\n")
+cat("Part 7 ggplot figures written to output/figures/ as PNG and PDF.\n")
