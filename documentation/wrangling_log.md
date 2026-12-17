@@ -12,6 +12,7 @@
 | 8 | Join photo days, weather, and SAN visibility by `date` | Create reproducible day-level analysis file; King runs the join himself | 953 photo days; 959 weather days; 959 visibility days | 953 analysis days | `scripts/03_clean_join.R` |
 | 9 | Derive year, month, day of year, and meteorological season | Descriptive and seasonal analysis | 953 days | 953 days | `scripts/03_clean_join.R` |
 | 10 | Create sensitivity file adding the four partly missing variables | Later check whether boundary-layer/water-vapour variables change conclusions without sacrificing main-sample coverage | 953 main days | 886 sensitivity days | `scripts/03_clean_join.R` |
+| 11 | Derive Part 8 model variables: `beautiful` (1 if day score ≥ 70, else 0), `temperature_f` (°C × 9/5 + 32), and `sun_descent_deg` (sun elevation at sunset minus elevation at +20 minutes, merged from raw photos by date) | King chose the 70 cutoff (2026-12-16), Fahrenheit reporting, and sun-descent angle as seventh predictor (2026-12-17); all three are known before sunset or are the outcome coding | 953 analysis days | 953 model days; no rows excluded | `scripts/06_fit_models.R` |
 
 ## Timing rule
 
