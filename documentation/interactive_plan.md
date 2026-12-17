@@ -1,23 +1,21 @@
-# Interactive report plan
+# Interactive figure plan
 
-| Figure | Sub-question | HTML version | Reader action | What changes | Data needed |
-|---|---|---|---|---|---|
-| 1. Score distribution | Q1-Q2 | Interactive histogram | Move beautiful cutoff from 40 to 85 | Highlighted bars, count and share at or above cutoff | 953 day scores |
-| 2. Score by season | Q4 | Interactive box/strip plot | Toggle seasons and hover days | Visible seasons, median and share at least 70 | Date, season, day score |
-| 3. Winning frame | Q3 | Static bars | None | None | Four frame-win shares |
-| 4. Low cloud and score | Q7, Q10 | Interactive scatter | Toggle seasons, hover points, zoom | Visible points and season summary | Date, season, low cloud, day score |
-| 5. Temperature within season | Q11 | Interactive small multiples | Select season and low-cloud group | Panels, median score, share at least 70 | Season, temperature, low cloud, day score |
-| 6. Correlation heat map | Q14 | Interactive correlation chart | Hover drivers and toggle overall/within-season | Visible correlation series and ranked values | 12 overall and within-season correlations |
-| 7. Score bands by season | Q12 | Static stacked bars | None | None | Season-by-band shares and counts |
+All six report figures are rebuilt in HTML with the page's own CSS/JavaScript and SVG, using the same palette as `documentation/figure_palette.json`. No figure is pasted in as an image.
+
+| Figure | HTML version | Interaction |
+|---|---|---|
+| 1. Score distribution | Histogram with score-band colors | Explorer controls below |
+| 2. Score by season | Jittered strip plot | Hover an evening for date, score, season, and band |
+| 3. Low cloud by season | Four scatter panels | Hover details; season toggles because points overlap |
+| 4. Temperature by season | Four scatter panels colored by low-cloud group | Low-cloud group toggles because groups overlap |
+| 5. Correlation heat map | Lower-triangle heat map | Hover a cell for variable pair, r, and n |
+| 6. Score bands by season | Horizontal 100% stacked bars | Hover a segment for season, band, count, and share |
 
 ## Explorer
 
-Controls:
+Figure 1 becomes the explorer with two controls:
 
-1. Season selector: All, Winter, Spring, Summer, Fall. Starting value: All.
-2. Beautiful cutoff slider: 40 to 85. Starting value: 70.
-3. Maximum low-cloud slider: 0 to 100 percent. Starting value: 100.
+- Beautiful cutoff slider, 60 to 90, starting at King's cutoff of 70.
+- Season selector, starting at All seasons.
 
-The explorer shows a low-cloud versus day-score scatter plot. Changing controls updates the visible days, number of days, median score, count and share at or above the cutoff, and a small table by season. It uses the 953 processed daily rows, below the 5,000-point limit.
-
-Interaction is justified because the decision-maker needs to see how the definition of beautiful and the low-cloud condition change the number of evenings worth promoting. Static figures remain static where interaction would not change the comparison.
+Changing either control updates the histogram and a summary showing evenings at or above the cutoff as a count and percentage. The embedded data are the 953 daily rows used by R, exported to JSON so HTML numbers match the R output.

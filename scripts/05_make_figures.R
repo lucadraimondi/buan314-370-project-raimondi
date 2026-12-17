@@ -44,7 +44,7 @@ figure_01 <- ggplot(analysis, aes(day_score_60_30_10, fill = score_band)) +
   labs(
     title = "Sunsets cluster as dull or good, with a thin middle",
     subtitle = "Day score, 0 to 100, one point per evening. No day scored 90 or higher.",
-    x = "Day score (0 to 100)", y = "Evenings",
+    x = "Day score (0 to 100)", y = "Number of evenings",
     caption = "Source: HPWREN photos; n = 953 photographed days."
   ) +
   theme_sunset()
@@ -82,45 +82,29 @@ figure_02 <- ggplot(analysis, aes(season, day_score_60_30_10, colour = season)) 
   labs(
     title = "Winter and fall produce the most beautiful sunsets",
     subtitle = "Each dot is one evening; labels show the share scoring at least 70.",
-    x = NULL, y = "Day score (0 to 100)",
+    x = "Season", y = "Day score (0 to 100)",
     caption = "Source: HPWREN photos; n = 953 photographed days."
   ) +
   theme_sunset()
 save_figure(figure_02, "figure_02_score_by_season")
 
-# Figure 3: winning frame
+# Winning-frame shares are a report table, not one of the six figures.
 frame_vars <- c("score_minus_5", "score_sunset", "score_plus_10", "score_plus_20")
 frame_labels <- c("-5 min", "Sunset", "+10 min", "+20 min")
 complete_frames <- analysis[complete.cases(analysis[, frame_vars]), ]
 winning_frame <- max.col(complete_frames[, frame_vars], ties.method = "first")
 frame_summary <- data.frame(
-  frame = factor(frame_labels, levels = rev(frame_labels)),
-  share = tabulate(winning_frame, nbins = 4) / nrow(complete_frames) * 100
+  frame = frame_labels,
+  days_highest = tabulate(winning_frame, nbins = 4),
+  share_highest = tabulate(winning_frame, nbins = 4) / nrow(complete_frames) * 100
 )
-frame_summary$highlight <- frame_summary$share == max(frame_summary$share)
-figure_03 <- ggplot(frame_summary, aes(share, frame, fill = highlight)) +
-  geom_col(width = 0.58) +
-  geom_text(
-    aes(label = sprintf("%.1f%%", share)),
-    hjust = -0.12, colour = ink, size = 3.8
-  ) +
-  scale_fill_manual(values = c("FALSE" = "#bdbdbd", "TRUE" = beautiful_color),
-                    guide = "none") +
-  scale_x_continuous(limits = c(0, 58), breaks = NULL) +
-  labs(
-    title = "The glow usually peaks 20 minutes after sunset",
-    subtitle = "Share of days when each frame scored highest; -5 is not in the day score.",
-    x = NULL, y = NULL,
-    caption = "Source: HPWREN photos; n = 951 days with all four frames."
-  ) +
-  theme_sunset() +
-  theme(panel.grid.major.y = element_blank(), axis.line.x = element_blank())
-save_figure(figure_03, "figure_03_winning_frame")
+dir.create("output/tables", recursive = TRUE, showWarnings = FALSE)
+write.csv(frame_summary, "output/tables/winning_frame_shares.csv", row.names = FALSE)
 
-# Figure 4: low cloud by season, with all evenings behind each panel
+# Figure 3: low cloud by season, with all evenings behind each panel
 background <- analysis
 background$season <- NULL
-figure_04 <- ggplot(analysis, aes(cloud_cover_low, day_score_60_30_10)) +
+figure_03 <- ggplot(analysis, aes(cloud_cover_low, day_score_60_30_10)) +
   geom_point(
     data = background,
     aes(cloud_cover_low, day_score_60_30_10),
@@ -141,10 +125,10 @@ figure_04 <- ggplot(analysis, aes(cloud_cover_low, day_score_60_30_10)) +
     caption = caption_953
   ) +
   theme_sunset()
-save_figure(figure_04, "figure_04_low_cloud_score_season", height = 4.8)
+save_figure(figure_03, "figure_03_low_cloud_score_season", height = 4.8)
 
-# Figure 5: temperature in Fahrenheit by season and low-cloud group
-figure_05 <- ggplot(
+# Figure 4: temperature in Fahrenheit by season and low-cloud group
+figure_04 <- ggplot(
   analysis,
   aes(temperature_f, day_score_60_30_10, colour = low_cloud_group)
 ) +
@@ -162,9 +146,9 @@ figure_05 <- ggplot(
     caption = caption_953
   ) +
   theme_sunset()
-save_figure(figure_05, "figure_05_temperature_within_season", height = 4.8)
+save_figure(figure_04, "figure_04_temperature_within_season", height = 4.8)
 
-# Figure 6: overall versus within-season correlations
+# Overall versus within-season correlations are a supporting table.
 drivers <- data.frame(
   variable = c(
     "cloud_cover_low", "cloud_cover", "relative_humidity_2m",
@@ -198,44 +182,69 @@ correlation_summary <- correlation_summary[order(correlation_summary$overall), ]
 correlation_summary$label <- factor(
   correlation_summary$label, levels = correlation_summary$label
 )
-figure_06 <- ggplot(correlation_summary, aes(y = label)) +
-  geom_vline(xintercept = 0, colour = ink, linewidth = 0.4) +
-  geom_segment(
-    aes(x = overall, xend = within, yend = label),
-    colour = "#c9c9c9", linewidth = 0.8
-  ) +
-  geom_point(aes(x = overall, colour = "Overall"), size = 2.8) +
-  geom_point(
-    aes(x = within, colour = "Average within season"),
-    shape = 21, fill = "white", size = 2.8, stroke = 0.8
-  ) +
+write.csv(
+  correlation_summary,
+  "output/tables/correlation_overall_within_season.csv",
+  row.names = FALSE
+)
+
+# Figure 5: correlation heat map required by Part 7
+heatmap_vars <- c(
+  "day_score_60_30_10", "cloud_cover_low", "cloud_cover_mid",
+  "cloud_cover_high", "cloud_cover", "temperature_f", "dew_point_2m",
+  "relative_humidity_2m", "pressure_3h_change", "wind_speed_10m",
+  "visibility_miles_san", "pm2_5", "aerosol_optical_depth"
+)
+heatmap_labels <- c(
+  "Day score", "Low cloud (%)", "Mid cloud (%)", "High cloud (%)",
+  "Total cloud (%)", "Temperature (F)", "Dew point (C)", "Humidity (%)",
+  "Pressure change (hPa)", "Wind speed (km/h)", "Visibility (miles)",
+  "PM2.5 (ug/m3)", "Aerosol depth"
+)
+correlation_matrix <- cor(
+  analysis[, heatmap_vars], use = "pairwise.complete.obs"
+)
+heatmap_data <- expand.grid(
+  x_index = seq_along(heatmap_vars),
+  y_index = seq_along(heatmap_vars)
+)
+heatmap_data$correlation <- correlation_matrix[
+  cbind(heatmap_data$y_index, heatmap_data$x_index)
+]
+heatmap_data <- heatmap_data[heatmap_data$x_index <= heatmap_data$y_index, ]
+heatmap_data$x_label <- factor(
+  heatmap_labels[heatmap_data$x_index], levels = heatmap_labels
+)
+heatmap_data$y_label <- factor(
+  heatmap_labels[heatmap_data$y_index], levels = rev(heatmap_labels)
+)
+figure_05 <- ggplot(heatmap_data, aes(x_label, y_label, fill = correlation)) +
+  geom_tile(colour = "white", linewidth = 0.5) +
   geom_text(
-    aes(
-      x = overall + ifelse(overall >= 0, 0.025, -0.025),
-      label = sprintf("%.2f", overall),
-      hjust = ifelse(overall >= 0, 0, 1)
-    ),
-    colour = ink, size = 3.1
+    aes(label = sprintf("%.2f", correlation)),
+    colour = ink, size = 2.6
   ) +
-  scale_colour_manual(values = c(
-    "Overall" = beautiful_color,
-    "Average within season" = ink
-  )) +
-  scale_x_continuous(limits = c(-0.62, 0.48), breaks = seq(-0.6, 0.4, 0.2)) +
+  scale_fill_gradient2(
+    low = "#1b64be", mid = "#efefef", high = "#ec4647",
+    midpoint = 0, limits = c(-1, 1), name = "Correlation (r)"
+  ) +
+  coord_fixed() +
   labs(
-    title = "Low cloud is the strongest weather signal",
-    subtitle = "Orange dots are overall correlations; hollow dots average within-season correlations.",
-    x = "Correlation with day score", y = NULL,
+    title = "Low cloud has the strongest link to sunset score",
+    subtitle = "Pairwise correlations among day score and sunset-time weather variables.",
+    x = "Weather variable", y = "Weather variable",
     caption = "Source: HPWREN photos, ERA5/Open-Meteo, and SAN visibility; n = 953 days."
   ) +
   theme_sunset() +
   theme(
+    axis.text.x = element_text(angle = 40, hjust = 1),
     panel.grid.major.y = element_blank(),
-    panel.grid.major.x = element_line(colour = "#e7e7e7", linewidth = 0.3)
+    legend.position = "right",
+    legend.title = element_text(colour = ink2, size = rel(0.85))
   )
-save_figure(figure_06, "figure_06_correlation_summary", height = 4.8)
+save_figure(figure_05, "figure_05_correlation_heatmap", height = 5.2)
 
-# Figure 7: horizontal score-band shares by season
+# Figure 6: horizontal score-band shares by season
 band_summary <- do.call(rbind, lapply(season_levels, function(s) {
   rows <- analysis$season == s
   do.call(rbind, lapply(band_levels, function(b) {
@@ -259,7 +268,7 @@ band_summary$label <- ifelse(
 band_summary$text_colour <- ifelse(
   band_summary$score_band %in% c("70-79", "80-89"), "white", ink
 )
-figure_07 <- ggplot(band_summary, aes(share, season, fill = score_band)) +
+figure_06 <- ggplot(band_summary, aes(share, season, fill = score_band)) +
   geom_col(width = 0.58, colour = "white", linewidth = 0.8) +
   geom_text(
     aes(x = label_position, y = season, label = label, colour = text_colour),
@@ -271,7 +280,7 @@ figure_07 <- ggplot(band_summary, aes(share, season, fill = score_band)) +
   labs(
     title = "Good sunsets are a winter and fall product",
     subtitle = "Score-band shares within each season; no day scored 90 or higher.",
-    x = "Share of evenings (%)", y = NULL,
+    x = "Share of evenings in season (%)", y = "Season",
     caption = "Source: HPWREN photos; n = 953 photographed days."
   ) +
   theme_sunset() +
@@ -279,6 +288,6 @@ figure_07 <- ggplot(band_summary, aes(share, season, fill = score_band)) +
     panel.grid.major.y = element_blank(),
     panel.grid.major.x = element_line(colour = "#e7e7e7", linewidth = 0.3)
   )
-save_figure(figure_07, "figure_07_score_band_by_season")
+save_figure(figure_06, "figure_06_score_band_by_season")
 
-cat("Part 7 ggplot figures written to output/figures/ as PNG and PDF.\n")
+cat("Six Part 7 ggplot figures written to output/figures/ as PNG and PDF.\n")
