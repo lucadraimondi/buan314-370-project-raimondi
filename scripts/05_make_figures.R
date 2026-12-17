@@ -131,7 +131,8 @@ figure_04 <- ggplot(analysis, aes(cloud_cover_low, day_score_60_30_10)) +
   facet_wrap(~season, nrow = 2) +
   scale_colour_manual(values = season_colors, guide = "none") +
   scale_x_continuous(limits = c(0, 100), breaks = c(0, 25, 50, 75, 100)) +
-  scale_y_continuous(limits = c(0, 95), breaks = c(0, 25, 50, 75)) +
+  scale_y_continuous(breaks = c(0, 25, 50, 75)) +
+  coord_cartesian(ylim = c(0, 95)) +
   labs(
     title = "Low cloud blocks the sunset in every season",
     subtitle = "Gray dots are all evenings; colored dots and lines show each season.",
@@ -151,7 +152,8 @@ figure_05 <- ggplot(
   geom_hline(yintercept = 70, colour = ink, linetype = "dashed", linewidth = 0.35) +
   facet_wrap(~season, nrow = 2) +
   scale_colour_manual(values = cloud_colors) +
-  scale_y_continuous(limits = c(0, 95), breaks = c(0, 25, 50, 75)) +
+  scale_y_continuous(breaks = c(0, 25, 50, 75)) +
+  coord_cartesian(ylim = c(0, 95)) +
   labs(
     title = "Warmer evenings score higher within every season",
     subtitle = "Lines are fitted separately for each low-cloud group.",
@@ -259,7 +261,7 @@ band_summary$text_colour <- ifelse(
 figure_07 <- ggplot(band_summary, aes(share, season, fill = score_band)) +
   geom_col(width = 0.58, colour = "white", linewidth = 0.8) +
   geom_text(
-    aes(x = label_position, label = label, colour = text_colour),
+    aes(x = label_position, y = season, label = label, colour = text_colour),
     inherit.aes = FALSE, fontface = "bold", size = 3.5
   ) +
   scale_fill_manual(values = band_colors, drop = FALSE) +
