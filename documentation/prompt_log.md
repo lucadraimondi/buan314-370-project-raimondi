@@ -36,3 +36,4 @@
 | 2026-12-16 | Claude unbiased critique of rendered figures | Logged required layout fixes and King decisions pending on below-zero fitted lines and temperature title. | Awaiting King decisions |
 | 2026-12-16 | King approved showing fitted lines below zero | Implemented Claude required layout fixes: cairo_pdf, sizes, label moves, 0-100/below-zero facet axes, heat-map enlargement/diagonal removal/short labels, unit display conversions. Temperature title pending King. | Awaiting title decision/render |
 | 2026-12-16 | King chose temperature title | Set title to "Temperature helps most when low cloud is absent." | Awaiting render |
+| 2026-12-16 | King liked revised figures and paused for night | Logged pause; next stacked-band confirmation and Part 8 decisions. | Paused |
