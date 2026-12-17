@@ -11,15 +11,15 @@ season_colors <- c(
   Winter = "#1757ac", Spring = "#00a888",
   Summer = "#d99a00", Fall = "#b8336a"
 )
-band_levels <- c("Below 60", "60-69", "70-79", "80-89")
+band_levels <- c("Below 60", "60 to 69", "70 to 79", "80 to 89")
 band_colors <- c(
-  "Below 60" = "#d9d9d9", "60-69" = "#f0a060",
-  "70-79" = "#d9661c", "80-89" = "#a9430a"
+  "Below 60" = "#d9d9d9", "60 to 69" = "#f0a060",
+  "70 to 79" = "#d9661c", "80 to 89" = "#a9430a"
 )
-cloud_levels <- c("Low cloud 0-10%", "Low cloud 11-50%", "Low cloud over 50%")
+cloud_levels <- c("Low cloud 0 to 10%", "Low cloud 11 to 50%", "Low cloud over 50%")
 cloud_colors <- c(
-  "Low cloud 0-10%" = "#84b9f3",
-  "Low cloud 11-50%" = "#2370cd",
+  "Low cloud 0 to 10%" = "#84b9f3",
+  "Low cloud 11 to 50%" = "#2370cd",
   "Low cloud over 50%" = "#0e3d7e"
 )
 beautiful_color <- "#d9661c"
@@ -66,6 +66,6 @@ save_figure <- function(plot, filename, height = 4) {
   )
   ggsave(
     file.path("output/figures", paste0(filename, ".pdf")), plot,
-    width = 6.5, height = height, bg = "white"
+    width = 6.5, height = height, bg = "white", device = cairo_pdf
   )
 }

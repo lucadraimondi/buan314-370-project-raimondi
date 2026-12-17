@@ -34,3 +34,4 @@
 | 2026-12-16 | King approved six-figure set and authorized unbiased Claude consultation on doubts | Recorded approval; Claude may advise, King decides. | Approved |
 | 2026-12-16 | King: colors fine, layout/spacing/labels overlap; show all to Claude | Requested King's six rendered PNGs for Claude critique; output files are not in repo. | Awaiting uploads |
 | 2026-12-16 | Claude unbiased critique of rendered figures | Logged required layout fixes and King decisions pending on below-zero fitted lines and temperature title. | Awaiting King decisions |
+| 2026-12-16 | King approved showing fitted lines below zero | Implemented Claude required layout fixes: cairo_pdf, sizes, label moves, 0-100/below-zero facet axes, heat-map enlargement/diagonal removal/short labels, unit display conversions. Temperature title pending King. | Awaiting title decision/render |
