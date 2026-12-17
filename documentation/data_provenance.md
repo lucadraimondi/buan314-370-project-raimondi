@@ -26,3 +26,30 @@
 - Exact frame-extraction and OCR recovery scripts.
 - Exact weather-pull script and query parameters.
 - Sample frames or a re-pull plan sufficient for a stranger to audit the scorer without committing the full photo archive.
+
+## Visibility supplement
+
+King approved finding visibility from another source on 2026-12-16 because
+Open-Meteo ERA5 returned null visibility for all 959 days.
+
+- Source: Iowa Environmental Mesonet ASOS/METAR archive
+  (`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py`).
+- Raw file: `data/raw/asos_visibility.csv`.
+- Stations pulled for comparison: SAN (San Diego International), MYF
+  (Montgomery-Gibbs Executive), and NKX (MCAS Miramar).
+- Fields: station, valid local time, longitude, latitude, elevation,
+  visibility (`vsby`, statute miles), and present-weather codes (`wxcodes`).
+- Request window: 2024-04-23 00:00 UTC through 2026-12-08 08:00 UTC;
+  returned times are America/Los_Angeles. Routine and special reports were
+  requested.
+- Comparison against each day's sunset time:
+  - SAN: 9.4 miles from the camera coordinates, elevation 9 m; a nonmissing
+    prior observation for all 959 days, maximum lag 60.0 minutes.
+  - MYF: 7.9 miles away, elevation 124 m; all 959 days had a prior value,
+    but one station gap made the 2025-09-03 value 1,638 minutes old.
+  - NKX: 7.8 miles away, elevation 128 m; only 935 days had a usable prior
+    value in the initial match.
+- Recommendation pending King's approval: use SAN, taking the latest
+  nonmissing observation at or before sunset and retaining its lag in minutes.
+  METAR visibility is capped at 10 statute miles in these reports, so 10 means
+  at least 10 miles rather than an exact measurement.
