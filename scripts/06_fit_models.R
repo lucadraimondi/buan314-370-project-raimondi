@@ -157,3 +157,20 @@ cat("Share predicted outside 0-1:", outside_probability, "\n")
 print(confusion)
 print(score_summary)
 print(beautiful_summary)
+
+# King-approved scenarios, Dec 17, 2026. All predictor values are within
+# the observed ranges; predictions may still fall outside the score/probability scales.
+scenarios <- data.frame(
+  scenario = c("Pristine winter", "Humid summer marine layer", "Warm fall, high cloud only"),
+  cloud_cover_low = c(0, 90, 0),
+  cloud_cover_high = c(45, 0, 80),
+  relative_humidity_2m = c(45, 92, 60),
+  temperature_f = c(68, 64, 76),
+  aerosol_optical_depth = c(0.04, 0.22, 0.08),
+  season = factor(c("Winter", "Summer", "Fall"), levels = levels(model_data$season)),
+  sun_descent_deg = c(3.95, 3.70, 4.15)
+)
+scenarios$predicted_score <- predict(score_model, newdata = scenarios)
+scenarios$predicted_beautiful_probability <- predict(beautiful_model, newdata = scenarios)
+write.csv(scenarios, "output/tables/model_scenarios.csv", row.names = FALSE)
+print(scenarios)
