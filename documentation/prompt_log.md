@@ -33,3 +33,4 @@
 | 2026-12-16 | King: log everything as we go; do not make assumptions; ask before decisions | Recorded rule in project log and CLAUDE.md; current unapproved figure choices are provisional pending King's approval. | Rule recorded |
 | 2026-12-16 | King approved six-figure set and authorized unbiased Claude consultation on doubts | Recorded approval; Claude may advise, King decides. | Approved |
 | 2026-12-16 | King: colors fine, layout/spacing/labels overlap; show all to Claude | Requested King's six rendered PNGs for Claude critique; output files are not in repo. | Awaiting uploads |
+| 2026-12-16 | Claude unbiased critique of rendered figures | Logged required layout fixes and King decisions pending on below-zero fitted lines and temperature title. | Awaiting King decisions |
