@@ -144,7 +144,7 @@ figure_04 <- ggplot(
   scale_y_continuous(breaks = seq(0, 100, 25)) +
   coord_cartesian(ylim = c(-25, 100)) +
   labs(
-    title = "Warmer evenings score higher within every season",
+    title = "Temperature helps most when low cloud is absent",
     subtitle = "Lines are fitted by low-cloud group; dashed line is the beautiful cutoff (70).",
     x = "Temperature at sunset (°F)", y = "Day score (0 to 100)",
     caption = caption_953
