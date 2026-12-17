@@ -1,0 +1,31 @@
+# Scratch and temporary work
+scratch/*
+!scratch/.gitkeep
+*.tmp
+*.temp
+*~
+
+# Operating-system clutter
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# R/session files
+.Rhistory
+.RData
+.Rproj.user/
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+*credentials*
+*secret*
+*token*
+
+# Large local photo archive and videos
+data/raw/photos/
+*.mp4
+*.mov
+*.zip
