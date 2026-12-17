@@ -48,3 +48,7 @@ This is a BUAN 314-370 course project in exploratory data analysis. Luca Raimond
 - No passwords, keys, tokens, or personal information in any file.
 - When a step is finished and checked, propose a commit message saying what changed and why. Commit and push only within Luca's approval. Never rewrite history.
 - Keep files over 50 MB out of Git unless Luca explicitly approves a large-file plan.
+
+## Decision rule
+
+- Do not assume. Ask King before making project decisions, including figure selection, titles/interpretation, variables, thresholds, controls, and design choices that change meaning. Label unapproved choices provisional in logs.
