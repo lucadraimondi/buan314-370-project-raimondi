@@ -39,7 +39,8 @@ figure_01 <- ggplot(analysis, aes(day_score_60_30_10, fill = score_band)) +
     colour = ink, size = 3.6, lineheight = 1.05
   ) +
   scale_fill_manual(values = band_colors, drop = FALSE) +
-  scale_x_continuous(limits = c(0, 92), breaks = seq(0, 90, 10)) +
+  scale_x_continuous(breaks = seq(0, 90, 10)) +
+  coord_cartesian(xlim = c(0, 92)) +
   labs(
     title = "Sunsets cluster as dull or good, with a thin middle",
     subtitle = "Day score, 0 to 100, one point per evening. No day scored 90 or higher.",
