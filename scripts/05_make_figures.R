@@ -133,6 +133,7 @@ save_figure("figure_06_correlation_heatmap", function() {
 
 # Figure 7: score bands by season
 save_figure("figure_07_score_band_by_season", function() {
+  par(mar = c(5.2, 5.2, 4.2, 8.2), xpd = TRUE)
   band <- cut(
     score, breaks = c(-Inf, 15, 60, 70, 80, Inf),
     labels = c("Dull <15", "Muted 15-59", "Okay 60-69", "Good 70-79", "Excellent 80+"),
@@ -142,11 +143,10 @@ save_figure("figure_07_score_band_by_season", function() {
   barplot(
     shares, col = c("#666666", "#BBBBBB", "#E69F00", "#CC79A7", "#7B3294"),
     border = "white", xlab = "Season", ylab = "Share of days (%)",
-    main = "Good sunsets are a fall and winter product",
+    main = "Good sunsets are a winter and fall product",
     legend.text = rownames(shares),
-    args.legend = list(x = "topright", bty = "n", cex = 0.78)
+    args.legend = list(x = 4.65, y = 100, bty = "n", cex = 0.78)
   )
-  grid(nx = NA, ny = NULL, col = "#E5E5E5")
   add_caption()
 })
 

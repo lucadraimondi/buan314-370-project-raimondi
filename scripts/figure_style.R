@@ -9,7 +9,7 @@ season_colors <- c(
 score_colors <- c(below_70 = "#999999", at_least_70 = "#CC79A7")
 cloud_colors <- c(low_cloud_0_10 = "#0072B2", low_cloud_11_50 = "#E69F00", low_cloud_over_50 = "#D55E00")
 
-figure_caption <- "Source: HPWREN Theatre District LLN photos and ERA5/Open-Meteo weather; n = 953 photographed days."
+figure_caption <- "Source: HPWREN photos and ERA5/Open-Meteo weather; n = 953 days."
 
 setup_figure <- function() {
   par(
