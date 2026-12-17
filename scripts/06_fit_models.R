@@ -142,7 +142,7 @@ figure_probability <- ggplot(
   scale_colour_manual(values = c(season_colors[["Spring"]], season_colors[["Winter"]]), guide = "none") +
   labs(
     title = "Predicted probability by actual outcome",
-    subtitle = "Dashed line is the 0.5 classification cutoff; linear probability predictions can fall outside 0 to 1.",
+    subtitle = "Dashed line is the 0.5 cutoff; predictions can fall outside 0 to 1.",
     x = "Actual outcome", y = "Predicted probability of a beautiful sunset",
     caption = caption_models
   ) +

@@ -1,0 +1,10 @@
+"item","value"
+"photo_rows_raw",3810
+"photographed_days",953
+"weather_days_raw",959
+"visibility_days_prepared",959
+"analysis_days_main",953
+"days_missing_only_minus_5",2
+"sensitivity_days",886
+"empty_era5_columns_excluded",6
+"partial_columns_excluded_from_main",4

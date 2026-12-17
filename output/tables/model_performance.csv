@@ -1,0 +1,9 @@
+"measure","value"
+"rows_fitted",953
+"rows_excluded_missing",0
+"score_r_squared",0.389510370831851
+"score_rmse",24.8183133611985
+"beautiful_r_squared",0.134667818838703
+"beautiful_accuracy",0.734522560335782
+"majority_accuracy",0.733473242392445
+"beautiful_share_outside_0_1",0.0766002098635887

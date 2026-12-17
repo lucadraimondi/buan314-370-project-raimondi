@@ -269,7 +269,7 @@ band_summary <- do.call(rbind, lapply(season_levels, function(s) {
 band_summary <- band_summary[order(band_summary$season, band_summary$score_band), ]
 band_summary$label_position <- ave(
   band_summary$share, band_summary$season,
-  FUN = function(x) cumsum(x) - x / 2
+  FUN = function(x) rev(cumsum(rev(x)) - rev(x) / 2)
 )
 band_summary$label <- ifelse(
   band_summary$share >= 8,
