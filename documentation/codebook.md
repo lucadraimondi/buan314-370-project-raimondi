@@ -1,7 +1,7 @@
 # Codebook
 
 Main processed file: `data/processed/analysis_daily.csv` (953 photographed days).
-Sensitivity file: `data/processed/analysis_daily_sensitivity.csv` (885 days; adds the four partly missing boundary-layer/water-vapour variables).
+Sensitivity file: `data/processed/analysis_daily_sensitivity.csv` (886 days; adds the four partly missing boundary-layer/water-vapour variables).
 
 Sunset-time weather variables are candidate predictors. Variables ending in `_avg_pm30` average sunset −30 to +30 minutes and are retained for descriptive comparison only, because part of that window occurs after sunset. Photo scores are outcomes/descriptive variables, never weather predictors.
 

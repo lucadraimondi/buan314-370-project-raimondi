@@ -6,7 +6,7 @@
 # - Exclude six completely empty ERA5 columns.
 # - Exclude boundary-layer height and total-column water vapour from the main
 #   file because their first 68 days are missing; retain them in a separate
-#   885-day sensitivity file for a later check.
+#   886-day sensitivity file for a later check.
 # - Keep cloud cover and all other _avg_pm30 variables for descriptive work.
 #   They average sunset -30 to +30 minutes, so they are not pre-sunset
 #   predictors.
@@ -94,7 +94,7 @@ stopifnot(!anyDuplicated(analysis$date))
 stopifnot(sum(analysis$missing_minus_5) == 2)
 stopifnot(!anyNA(analysis$day_score_60_30_10))
 stopifnot(!anyNA(analysis$visibility_miles_san))
-stopifnot(nrow(sensitivity) == 885)
+stopifnot(nrow(sensitivity) == 886)
 stopifnot(!anyNA(sensitivity[, partial_columns, drop = FALSE]))
 
 dir.create("data/processed", recursive = TRUE, showWarnings = FALSE)

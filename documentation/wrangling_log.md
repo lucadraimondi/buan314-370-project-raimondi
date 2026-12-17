@@ -11,7 +11,7 @@
 | 7 | Exclude boundary-layer height and total-column water vapour, plus `_avg_pm30` versions, from main file | First 68 days are missing as one consecutive block; deleting those days would remove 7.1% and distort seasonal coverage | 953 days | 953 main days | `scripts/03_clean_join.R` |
 | 8 | Join photo days, weather, and SAN visibility by `date` | Create reproducible day-level analysis file; King runs the join himself | 953 photo days; 959 weather days; 959 visibility days | 953 analysis days | `scripts/03_clean_join.R` |
 | 9 | Derive year, month, day of year, and meteorological season | Descriptive and seasonal analysis | 953 days | 953 days | `scripts/03_clean_join.R` |
-| 10 | Create sensitivity file adding the four partly missing variables | Later check whether boundary-layer/water-vapour variables change conclusions without sacrificing main-sample coverage | 953 main days | 885 sensitivity days | `scripts/03_clean_join.R` |
+| 10 | Create sensitivity file adding the four partly missing variables | Later check whether boundary-layer/water-vapour variables change conclusions without sacrificing main-sample coverage | 953 main days | 886 sensitivity days | `scripts/03_clean_join.R` |
 
 ## Timing rule
 
