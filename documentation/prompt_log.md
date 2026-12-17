@@ -25,3 +25,4 @@
 | 2026-12-16 | King asked what dot color means in Figure 5 | Explained blue/orange/red low-cloud groups and fixed missing legend in figure script. | Figure script revised |
 | 2026-12-16 | Figure QA pass before King reviewed Figure 1 | Found Figure 1 cutoff line drawn at the 60 bin instead of 70 (barplot positions are not score units). Fixed line to the left edge of the 70-74 bin, where the bar color changes. King to rerun `scripts/05_make_figures.R`. | Figure script corrected |
 | 2026-12-16 | King requested Fahrenheit in Figure 5 | Converted plotted temperature from Celsius to Fahrenheit and updated axis label; raw/processed data unchanged. | Figure script revised |
+| 2026-12-16 | King reported Figure 5 legend covering Spring and labels too far from panels | Moved legend to horizontal strip above panels and tightened panel margins/axis-label distances. | Figure script revised |

@@ -83,7 +83,7 @@ save_figure("figure_04_low_cloud_score_season", function() {
 
 # Figure 5: temperature within season, colored by low-cloud amount
 save_figure("figure_05_temperature_within_season", function() {
-  par(mfrow = c(2, 2), mar = c(4.4, 4.4, 3.4, 1), oma = c(2.2, 0, 2.2, 0))
+  par(mfrow = c(2, 2), mar = c(3.7, 3.9, 2.4, 0.7), oma = c(2.0, 0, 3.6, 0), mgp = c(2.2, 0.7, 0))
   cloud_group <- cut(
     analysis$cloud_cover_low, breaks = c(-Inf, 10, 50, Inf),
     labels = names(cloud_colors)
@@ -103,8 +103,8 @@ save_figure("figure_05_temperature_within_season", function() {
   }
   par(fig = c(0, 1, 0, 1), new = TRUE, mar = c(0, 0, 0, 0))
   plot.new()
-  legend("topright", legend = c("Low cloud 0-10%", "Low cloud 11-50%", "Low cloud over 50%"),
-         col = cloud_colors, pch = 16, bty = "n", cex = 0.78, inset = c(0.01, 0.035))
+  legend("top", legend = c("Low cloud 0-10%", "Low cloud 11-50%", "Low cloud over 50%"),
+         col = cloud_colors, pch = 16, bty = "n", cex = 0.78, horiz = TRUE, inset = c(0, 0.045))
   mtext("Warmer evenings score higher within every season", outer = TRUE,
         cex = 1.15, font = 2, line = 0.4)
   mtext(figure_caption, outer = TRUE, side = 1, adj = 0, cex = 0.72, col = "#555555")
