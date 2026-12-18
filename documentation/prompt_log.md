@@ -64,3 +64,5 @@
 - 2026-12-17: King expanded scorer limitation: pastel colors, sun rays through clouds, and colors bouncing off clouds are underrated; scorer favors mostly clear golden sky. Added to static and interactive reports.
 
 - 2026-12-17: King approved publishing interactive report; enabled GitHub Pages from main/docs at https://lucadraimondi.github.io/buan314-370-project-raimondi/ and updated static report link.
+
+- 2026-12-17: Part 9 replication package finished: master script scripts/run_all.R (00-06 in order, version record), README rewritten with three problem statements, deliverable links (no recording; optional and declined), data/license/how-to-obtain, five-step run instructions, folder map, and script table built from the scripts; documentation/software_versions.txt and documentation/fresh_copy_test.md added; six sample frames committed for scorer audit and photo re-pull plan documented in provenance. Static fresh-copy audit done; R unavailable in assistant environment, so Luca still owes one live master-script run (also generates alert_threshold_summary.csv and q14 heatmap). No analysis decisions or interpretation changed.

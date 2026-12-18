@@ -1,0 +1,22 @@
+Software versions used for this project
+=======================================
+
+R version: R 4.6.1 (Luca's RStudio session, December 2026)
+Platform: Windows (Luca's computer)
+ggplot2: version recorded automatically on each master-script run;
+         see the "Recorded:" block that scripts/run_all.R writes here.
+
+Packages loaded by the scripts
+------------------------------
+- ggplot2 (scripts/figure_style.R, used by scripts 05 and 06 only)
+- Everything else is base R. No other packages are loaded.
+
+How to restore
+--------------
+Install R from https://cran.r-project.org (RStudio from https://posit.co is
+optional but recommended), then in R run install.packages('ggplot2').
+To pin the exact ggplot2 version from a recorded run, use
+remotes::install_version('ggplot2', version = '<recorded version>').
+
+Note: running scripts/run_all.R overwrites this file with the exact
+R version, ggplot2 version, platform, and full sessionInfo() of that run.
