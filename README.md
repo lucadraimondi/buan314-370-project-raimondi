@@ -7,7 +7,7 @@ This project describes what La Jolla sunsets looked like over 953 days and tests
 ## Deliverables
 
 - Static report: forthcoming (`report/static/`)
-- Interactive report: forthcoming (`docs/index.html`)
+- Interactive report: https://lucadraimondi.github.io/buan314-370-project-raimondi/
 - Presentation slides: forthcoming (`presentation/`)
 - Postmortem: `documentation/postmortem.md` (written by Luca)
 
