@@ -174,3 +174,17 @@ scenarios$predicted_score <- predict(score_model, newdata = scenarios)
 scenarios$predicted_beautiful_probability <- predict(beautiful_model, newdata = scenarios)
 write.csv(scenarios, "output/tables/model_scenarios.csv", row.names = FALSE)
 print(scenarios)
+
+# King-approved alert threshold, Dec 17, 2026.
+alert_threshold <- 0.40
+alert <- model_data$predicted_beautiful_probability >= alert_threshold
+alert_summary <- data.frame(
+  threshold = alert_threshold,
+  alerts = sum(alert),
+  beautiful_caught = sum(alert & model_data$beautiful == 1),
+  false_alarms = sum(alert & model_data$beautiful == 0),
+  precision = mean(model_data$beautiful[alert] == 1),
+  recall = sum(alert & model_data$beautiful == 1) / sum(model_data$beautiful == 1)
+)
+write.csv(alert_summary, "output/tables/alert_threshold_summary.csv", row.names = FALSE)
+print(alert_summary)
