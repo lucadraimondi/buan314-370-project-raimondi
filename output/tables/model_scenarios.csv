@@ -1,0 +1,4 @@
+"scenario","cloud_cover_low","cloud_cover_high","relative_humidity_2m","temperature_f","aerosol_optical_depth","season","sun_descent_deg","predicted_score","predicted_beautiful_probability"
+"Pristine winter",0,45,45,68,0.04,"Winter",3.95,76.5157203839728,0.547401337590475
+"Humid summer marine layer",90,0,92,64,0.22,"Summer",3.7,-11.511553753564,-0.143093321033782
+"Warm fall, high cloud only",0,80,60,76,0.08,"Fall",4.15,65.2522281826902,0.534545719778142
