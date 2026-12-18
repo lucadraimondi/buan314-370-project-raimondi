@@ -58,3 +58,5 @@
 - 2026-12-17: King compiled static report in Overleaf; 28 pages total, main report through page 16, appendices from page 17. Interactive/recording URLs still placeholders.
 
 - 2026-12-17: Claude built interactive HTML with six rebuilt figures, explorer, and generated Try an evening sunset scene; verified 254/953 beautiful evenings (26.7%). Saved as docs/index.html for GitHub Pages.
+
+- 2026-12-17: King decided not to do optional recorded presentation; removed recording placeholder from static report title page.
