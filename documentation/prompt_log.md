@@ -62,3 +62,5 @@
 - 2026-12-17: King decided not to do optional recorded presentation; removed recording placeholder from static report title page.
 
 - 2026-12-17: King expanded scorer limitation: pastel colors, sun rays through clouds, and colors bouncing off clouds are underrated; scorer favors mostly clear golden sky. Added to static and interactive reports.
+
+- 2026-12-17: King approved publishing interactive report; enabled GitHub Pages from main/docs at https://lucadraimondi.github.io/buan314-370-project-raimondi/ and updated static report link.
