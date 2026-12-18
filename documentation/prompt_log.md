@@ -54,3 +54,5 @@
 | 2026-12-17 | Pre-Overleaf check of static report package | Fixed missing backslash in `\usepackage{textcomp}` in report/static/main.tex and rebuilt the Overleaf zip including references.bib, which the first zip omitted. No content or interpretation changed. | Package corrected |
 
 - 2026-12-17: Fixed LaTeX Unicode symbols in appendices after Overleaf compile error; rebuilt Overleaf zip.
+
+- 2026-12-17: King compiled static report in Overleaf; 28 pages total, main report through page 16, appendices from page 17. Interactive/recording URLs still placeholders.
