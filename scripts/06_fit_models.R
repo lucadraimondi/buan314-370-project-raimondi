@@ -177,7 +177,7 @@ print(scenarios)
 
 # King-approved alert threshold, Dec 17, 2026.
 alert_threshold <- 0.40
-alert <- model_data$predicted_beautiful_probability >= alert_threshold
+alert <- model_data$beautiful_predicted_probability >= alert_threshold
 alert_summary <- data.frame(
   threshold = alert_threshold,
   alerts = sum(alert),
