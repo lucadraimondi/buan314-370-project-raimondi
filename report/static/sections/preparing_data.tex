@@ -1,1 +1,12 @@
-% King wording required before final compile.
+\section{Preparing the data}
+Raw photo, weather, and visibility files were kept separate and unedited. Validation checked structure, duplicates, frame completeness, date coverage, score consistency, cross-file coverage, and missingness. All 23 structural checks passed. The photo file had 3,810 rows; the weather file had 959 rows and 78 columns.
+
+Photos were collapsed to one row per photographed day, retaining the four frame scores, the number of frames present, and a flag for a missing $-5$ minute frame. Of the 953 photographed days, 951 had all four frames. August 20, 2025 and September 12, 2026 were missing only the $-5$ frame. Both days were kept because the day score uses sunset, +10, and +20 minutes, so the outcome remained intact.
+
+Six weather days had no photographed sunset and were excluded from the analysis sample, reducing 959 weather days to 953 analysis days. Six completely empty ERA5 columns were excluded: CAPE, freezing-level height, visibility, and their evening-average versions. Analysis visibility instead came from SAN ASOS.
+
+Boundary-layer height and total-column integrated water vapour, plus their evening-average versions, were excluded from the main file. Each was missing for the first 68 weather days as one consecutive block. Deleting those days would have removed early-period coverage and distorted the seasonal sample. A separate 886-day sensitivity file retains those variables for a later check; one of the 68 weather days had no photographed sunset, so 67 photographed days are absent from that sensitivity sample.
+
+Photo days, weather, and SAN visibility were joined by date. Year, month, day of year, and meteorological season were derived from date. Sunset-time weather variables are candidate predictors. Evening-average variables ending in the codebook's \texttt{\_avg\_pm30} suffix average conditions from 30 minutes before to 30 minutes after sunset; they were retained for descriptive comparison only because part of that window occurs after the alert decision.
+
+For modeling, three variables were derived without excluding any rows. The beautiful flag equals 1 when the day score is at least 70. Temperature was converted from Celsius to Fahrenheit. Sun-descent angle is the drop in sun elevation from sunset to 20 minutes after sunset, merged from the raw photo file by date. Both models therefore used all 953 analysis days, with zero rows excluded for missingness.

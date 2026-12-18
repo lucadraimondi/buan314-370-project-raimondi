@@ -1,1 +1,105 @@
-% King wording required before final compile.
+\section{Codebook}
+The main processed file contains 953 photographed days. The sensitivity file contains 886 days. Evening-average variables are descriptive only because their window includes minutes after sunset. Photo scores are outcomes or descriptive variables, never weather predictors.
+\begin{landscape}
+\small
+\begin{longtable}{p{0.22\linewidth}p{0.10\linewidth}p{0.12\linewidth}p{0.34\linewidth}p{0.16\linewidth}}
+\toprule Variable & Type & Units & Definition & Notes \\ \midrule
+\endfirsthead
+\toprule Variable & Type & Units & Definition & Notes \\ \midrule
+\endhead
+\texttt{date} & date & YYYY-MM-DD & Local calendar date of sunset & Join key \\
+\texttt{year} & integer & year & Calendar year derived from date & Descriptive/time control \\
+\texttt{month} & integer & 1-12 & Calendar month derived from date & Descriptive/seasonality \\
+\texttt{day\_of\_year} & integer & 1-366 & Day of year derived from date & Seasonality \\
+\texttt{season} & string & category & Meteorological season derived from month & Winter Dec-Feb; Spring Mar-May; Summer Jun-Aug; Fall Sep-Nov \\
+\texttt{sunset\_time\_local} & string & HH:MM:SS local & Computed local sunset time & America/Los\_Angeles \\
+\texttt{day\_score\_60\_30\_10} & numeric & 0-100 & Rank-weighted 60/30/10 score from sunset, +10, and +20 minute frames & Primary outcome \\
+\texttt{score\_minus\_5} & numeric & 0-100 & Photo beauty score five minutes before sunset & Descriptive only; not a weather predictor \\
+\texttt{score\_sunset} & numeric & 0-100 & Photo beauty score at sunset & Descriptive only; component of outcome \\
+\texttt{score\_plus\_10} & numeric & 0-100 & Photo beauty score ten minutes after sunset & Descriptive only; component of outcome \\
+\texttt{score\_plus\_20} & numeric & 0-100 & Photo beauty score twenty minutes after sunset & Descriptive only; component of outcome \\
+\texttt{frames\_present} & integer & count & Number of photographed frames available that day & 951 days have 4; 2 days have 3 \\
+\texttt{missing\_minus\_5} & logical & TRUE/FALSE & Whether the -5 minute frame is missing & Outcome remains intact \\
+\texttt{temperature\_2m} & numeric & \textdegree{}C & Air temperature two metres above ground at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{relative\_humidity\_2m} & numeric & \% & Relative humidity two metres above ground at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{dew\_point\_2m} & numeric & \textdegree{}C & Dew point two metres above ground at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{apparent\_temperature} & numeric & \textdegree{}C & Apparent/feels-like temperature at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{precipitation} & numeric & mm & Precipitation amount at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{rain} & numeric & mm & Rain amount at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{snowfall} & numeric & cm & Snowfall amount at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{weather\_code} & numeric & WMO code & Categorical weather condition code at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{pressure\_msl} & numeric & hPa & Mean sea-level pressure at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{surface\_pressure} & numeric & hPa & Surface pressure at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{cloud\_cover} & numeric & \% & Total cloud cover at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{cloud\_cover\_low} & numeric & \% & Low-level cloud cover at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{cloud\_cover\_mid} & numeric & \% & Mid-level cloud cover at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{cloud\_cover\_high} & numeric & \% & High-level cloud cover at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{et0\_fao\_evapotranspiration} & numeric & mm & FAO reference evapotranspiration at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{vapour\_pressure\_deficit} & numeric & kPa & Vapour pressure deficit at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{wind\_speed\_10m} & numeric & km/h & Wind speed ten metres above ground at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{wind\_speed\_100m} & numeric & km/h & Wind speed 100 metres above ground at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{wind\_direction\_10m} & numeric & degrees & Wind direction ten metres above ground at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{wind\_direction\_100m} & numeric & degrees & Wind direction 100 metres above ground at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{wind\_gusts\_10m} & numeric & km/h & Wind gust speed ten metres above ground at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{soil\_temperature\_0\_to\_7cm} & numeric & \textdegree{}C & Soil temperature from surface to 7 cm at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{soil\_moisture\_0\_to\_7cm} & numeric & m\textsuperscript{3}/m\textsuperscript{3} & Soil moisture from surface to 7 cm at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{shortwave\_radiation} & numeric & W/m\textsuperscript{2} & Shortwave solar radiation at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{direct\_radiation} & numeric & W/m\textsuperscript{2} & Direct solar radiation at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{diffuse\_radiation} & numeric & W/m\textsuperscript{2} & Diffuse solar radiation at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{direct\_normal\_irradiance} & numeric & W/m\textsuperscript{2} & Direct normal irradiance at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{terrestrial\_radiation} & numeric & W/m\textsuperscript{2} & Terrestrial radiation at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{sunshine\_duration} & numeric & seconds & Sunshine duration in the source interval at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{pressure\_3h\_change} & numeric & hPa & Pressure change over three hours before sunset at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{temperature\_3h\_change} & numeric & \textdegree{}C & Temperature change over three hours before sunset at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{pm2\_5} & numeric & \textmu{}g/m\textsuperscript{3} & Fine particulate matter concentration at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{pm10} & numeric & \textmu{}g/m\textsuperscript{3} & Coarse particulate matter concentration at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{aerosol\_optical\_depth} & numeric & unitless & Aerosol optical depth at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{dust} & numeric & \textmu{}g/m\textsuperscript{3} & Dust concentration at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{ozone} & numeric & \textmu{}g/m\textsuperscript{3} & Ozone concentration at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{nitrogen\_dioxide} & numeric & \textmu{}g/m\textsuperscript{3} & Nitrogen dioxide concentration at sunset & Candidate predictor; ERA5 reanalysis, not an operational forecast \\
+\texttt{temperature\_2m\_avg\_pm30} & numeric & \textdegree{}C & Air temperature two metres above ground, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{relative\_humidity\_2m\_avg\_pm30} & numeric & \% & Relative humidity two metres above ground, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{dew\_point\_2m\_avg\_pm30} & numeric & \textdegree{}C & Dew point two metres above ground, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{apparent\_temperature\_avg\_pm30} & numeric & \textdegree{}C & Apparent/feels-like temperature, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{precipitation\_avg\_pm30} & numeric & mm & Precipitation amount, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{rain\_avg\_pm30} & numeric & mm & Rain amount, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{snowfall\_avg\_pm30} & numeric & cm & Snowfall amount, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{weather\_code\_avg\_pm30} & numeric & WMO code & Categorical weather condition code, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{pressure\_msl\_avg\_pm30} & numeric & hPa & Mean sea-level pressure, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{surface\_pressure\_avg\_pm30} & numeric & hPa & Surface pressure, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{cloud\_cover\_avg\_pm30} & numeric & \% & Total cloud cover, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{cloud\_cover\_low\_avg\_pm30} & numeric & \% & Low-level cloud cover, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{cloud\_cover\_mid\_avg\_pm30} & numeric & \% & Mid-level cloud cover, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{cloud\_cover\_high\_avg\_pm30} & numeric & \% & High-level cloud cover, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{et0\_fao\_evapotranspiration\_avg\_pm30} & numeric & mm & FAO reference evapotranspiration, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{vapour\_pressure\_deficit\_avg\_pm30} & numeric & kPa & Vapour pressure deficit, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{wind\_speed\_10m\_avg\_pm30} & numeric & km/h & Wind speed ten metres above ground, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{wind\_speed\_100m\_avg\_pm30} & numeric & km/h & Wind speed 100 metres above ground, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{wind\_direction\_10m\_avg\_pm30} & numeric & degrees & Wind direction ten metres above ground, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{wind\_direction\_100m\_avg\_pm30} & numeric & degrees & Wind direction 100 metres above ground, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{wind\_gusts\_10m\_avg\_pm30} & numeric & km/h & Wind gust speed ten metres above ground, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{soil\_temperature\_0\_to\_7cm\_avg\_pm30} & numeric & \textdegree{}C & Soil temperature from surface to 7 cm, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{soil\_moisture\_0\_to\_7cm\_avg\_pm30} & numeric & m\textsuperscript{3}/m\textsuperscript{3} & Soil moisture from surface to 7 cm, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{shortwave\_radiation\_avg\_pm30} & numeric & W/m\textsuperscript{2} & Shortwave solar radiation, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{direct\_radiation\_avg\_pm30} & numeric & W/m\textsuperscript{2} & Direct solar radiation, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{diffuse\_radiation\_avg\_pm30} & numeric & W/m\textsuperscript{2} & Diffuse solar radiation, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{direct\_normal\_irradiance\_avg\_pm30} & numeric & W/m\textsuperscript{2} & Direct normal irradiance, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{terrestrial\_radiation\_avg\_pm30} & numeric & W/m\textsuperscript{2} & Terrestrial radiation, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{sunshine\_duration\_avg\_pm30} & numeric & seconds & Sunshine duration in the source interval, averaged from 30 minutes before to 30 minutes after sunset & Descriptive only; includes post-sunset conditions \\
+\texttt{visibility\_station} & string & station code & Airport station used for visibility & SAN for every row \\
+\texttt{visibility\_observed\_at} & datetime & local timestamp & Time of latest SAN observation at or before sunset & Quality assurance \\
+\texttt{visibility\_lag\_minutes} & numeric & minutes & Minutes from SAN observation to sunset & Maximum 60 minutes \\
+\texttt{visibility\_miles\_san} & numeric & statute miles & Prevailing visibility at SAN & Capped at 10; 10 means 10 or more \\
+\texttt{visibility\_capped\_at\_10} & logical & TRUE/FALSE & Whether SAN visibility is reported at the 10-mile cap & Interpret 10 as at least 10 \\
+\texttt{present\_weather\_codes\_san} & string & METAR codes & Present-weather codes in selected SAN report & Descriptive/quality assurance \\
+\texttt{boundary\_layer\_height} & numeric & m & Depth of the atmospheric boundary layer at sunset & Sensitivity file only; first 68 photographed-period days missing in raw weather \\
+\texttt{total\_column\_integrated\_water\_vapour} & numeric & kg/m\textsuperscript{2} & Total water vapour in the atmospheric column at sunset & Sensitivity file only; first 68 photographed-period days missing in raw weather \\
+\texttt{boundary\_layer\_height\_avg\_pm30} & numeric & m & Depth of the atmospheric boundary layer, averaged from 30 minutes before to 30 minutes after sunset & Sensitivity file only; first 68 photographed-period days missing in raw weather; descriptive only \\
+\texttt{total\_column\_integrated\_water\_vapour\_avg\_pm30} & numeric & kg/m\textsuperscript{2} & Total water vapour in the atmospheric column, averaged from 30 minutes before to 30 minutes after sunset & Sensitivity file only; first 68 photographed-period days missing in raw weather; descriptive only \\
+\texttt{beautiful} & integer & 1/0 & 1 if `day\_score\_60\_30\_10` is 70 or higher, otherwise 0 & Yes/no outcome for the linear probability model; 254 of 953 days coded 1 \\
+\texttt{temperature\_f} & numeric & \textdegree{}F & temperature\_2m` converted from Celsius: \textdegree{}F = \textdegree{}C × 9/5 + 32 & Part 8 predictor; same information as `temperature\_2m`, reported in Fahrenheit \\
+\texttt{sun\_descent\_deg} & numeric & degrees & Drop in sun elevation from sunset to 20 minutes after sunset: `sun\_elevation\_deg` at offset 0 minus `sun\_elevation\_deg` at offset +20 & Part 8 predictor chosen by King, 2026-12-17; known in advance from date and location; observed range about 3.62 to 4.21 degrees \\
+\bottomrule
+\end{longtable}
+\end{landscape}
+Excluded from processed analysis files: CAPE, freezing-level height, and ERA5 visibility, plus their evening-average versions, because those ERA5 fields were completely empty. SAN ASOS visibility replaces ERA5 visibility.

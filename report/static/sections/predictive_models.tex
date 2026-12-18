@@ -1,1 +1,81 @@
-% King wording required before final compile.
+\section{Predictive models}
+Both models used the same seven predictors, chosen before fitting: low cloud cover, high cloud cover, relative humidity, temperature in Fahrenheit, aerosol optical depth, season, and sun-descent angle. My expectations before fitting were that low cloud would be negative, high cloud positive, humidity negative, aerosol optical depth negative, winter and fall higher than spring and summer, and temperature negative. I had no expectation for sun-descent angle. Both models were fitted on all 953 processed days and judged on those same days. No data split, automatic variable selection, or competing-model selection was used.
+
+\subsection{Score regression}
+The regression target is the numeric day score. Let $L$ be low cloud percentage, $H$ high cloud percentage, $R$ relative humidity percentage, $T$ temperature in degrees Fahrenheit, $A$ aerosol optical depth, and $D$ sun-descent angle in degrees. Winter is the reference season. The fitted equation is
+\begin{align*}
+\widehat{\text{Score}}={}&-73.347-0.423L-0.057H-0.358R+0.756T-64.080A\\
+&-10.613\,\text{Spring}-13.577\,\text{Summer}-13.440\,\text{Fall}+30.310D.
+\end{align*}
+
+Holding the other predictors fixed, each additional percentage point of low cloud is associated with 0.423 fewer score points. Each additional percentage point of high cloud is associated with 0.057 fewer points. Each additional percentage point of relative humidity is associated with 0.358 fewer points. Each additional degree Fahrenheit is associated with 0.756 more points. A 0.10 increase in aerosol optical depth is associated with 6.408 fewer points. Compared with winter at the same weather and sun-descent values, spring is 10.613 points lower, summer is 13.577 points lower, and fall is 13.440 points lower. Each additional degree of sun descent is associated with 30.310 more points; across its observed range of about 0.59 degrees, that is roughly 18 points.
+
+The score model had $R^2=0.390$ and root mean squared error 24.82 score points on the 953 fitting days. It therefore captured real signal but left large evening-to-evening error. Figure~\ref{fig:predactual} compares predicted and actual scores. Figure~\ref{fig:residuals} shows residuals against predicted score. The split outcome is visible in both: many evenings were actually dull even when the model predicted a middling or good score, and many good evenings were underpredicted.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure_07_predicted_vs_actual.pdf}
+\caption{Predicted versus actual day score on the same 953 days used to fit the model.}
+\label{fig:predactual}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure_08_residuals_vs_predicted.pdf}
+\caption{Score-model residuals, actual minus predicted, against predicted score.}
+\label{fig:residuals}
+\end{figure}
+
+\subsection{Beautiful-sunset linear probability model}
+The classification target is the beautiful flag, coded 1 for score at least 70 and 0 otherwise. Using the same predictor notation and winter reference season, the fitted linear probability equation is
+\begin{align*}
+\widehat{P}(\text{Beautiful})={}&-0.675-0.003615L+0.000175H-0.003070R+0.009896T\\
+&+0.063118A-0.133\,\text{Spring}-0.142\,\text{Summer}-0.089\,\text{Fall}+0.171D.
+\end{align*}
+
+Holding the other predictors fixed, each additional percentage point of low cloud is associated with a 0.361 percentage-point lower probability of a beautiful sunset. Each additional percentage point of high cloud is associated with a 0.018 percentage-point higher probability. Each additional percentage point of relative humidity is associated with a 0.307 percentage-point lower probability. Each additional degree Fahrenheit is associated with a 0.990 percentage-point higher probability. A 0.10 increase in aerosol optical depth is associated with a 0.631 percentage-point higher probability. Compared with winter, spring is 13.330 percentage points lower, summer is 14.190 percentage points lower, and fall is 8.891 percentage points lower. Each additional degree of sun descent is associated with a 17.144 percentage-point higher probability.
+
+The beautiful model had $R^2=0.135$. Using predicted probability at least 0.50 as a yes prediction, accuracy was 73.45\%, barely above the 73.35\% accuracy from always guessing ``not beautiful.'' Table~\ref{tab:confusion} shows why: the model caught only 27 of 254 beautiful evenings at that cutoff, while correctly identifying 673 of 699 not-beautiful evenings. In addition, 7.66\% of predicted probabilities fell outside the valid 0--1 range. Figure~\ref{fig:probactual} shows predicted probability separately for actual beautiful and not-beautiful evenings; the groups overlap heavily.
+
+\begin{table}[htbp]
+\centering
+\caption{Beautiful-sunset classification table using predicted probability at least 0.50 as yes.}
+\label{tab:confusion}
+\begin{tabular}{lrr}
+\toprule
+ & Predicted not beautiful & Predicted beautiful \\
+\midrule
+Actually not beautiful & 673 & 26 \\
+Actually beautiful & 227 & 27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure_09_predicted_probability_by_actual.pdf}
+\caption{Predicted beautiful-sunset probability by actual outcome. The dashed line is the 0.50 classification cutoff.}
+\label{fig:probactual}
+\end{figure}
+
+\subsection{Three decision scenarios}
+Table~\ref{tab:scenarios} gives predictions for three very different evenings I approved. All predictor values are inside the observed ranges. The pristine winter scenario predicts a good score and a probability just above one half. The warm fall high-cloud scenario predicts an okay score but a similar beautiful probability. The humid summer marine-layer scenario predicts outside both valid scales, with score $-11.5$ and probability $-0.143$; that is a limitation of forcing a straight-line model onto a split outcome, not a literal forecast.
+
+\begin{table}[htbp]
+\centering
+\caption{Approved scenario predictions from both models.}
+\label{tab:scenarios}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrlrrr}
+\toprule
+Scenario & Low \% & High \% & Humidity \% & Temp. $^\circ$F & Aerosol & Season & Descent & Pred. score & Pred. prob. \\
+\midrule
+Pristine winter & 0 & 45 & 45 & 68 & 0.04 & Winter & 3.95 & 76.5 & 0.547 \\
+Humid summer marine layer & 90 & 0 & 92 & 64 & 0.22 & Summer & 3.70 & -11.5 & -0.143 \\
+Warm fall, high cloud only & 0 & 80 & 60 & 76 & 0.08 & Fall & 4.15 & 65.3 & 0.535 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{My interpretation}
+I was surprised by how little the model explains and how low its confidence is. I do not know what else goes into a sunset being beautiful or not. I thought cloud cover would affect the sunset much more, but it is not nearly as much as I expected. I would trust very low predictions more than beautiful predictions. If the model says it is a beautiful sunset tonight, I would take that with a grain of salt.

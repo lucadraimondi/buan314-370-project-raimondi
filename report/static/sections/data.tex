@@ -1,1 +1,31 @@
-% King wording required before final compile.
+\section{Data}
+The sunset outcome comes from the HPWREN Theatre District LLN west camera in La Jolla \cite{hpwren}. The archive covers April 23, 2024 through December 7, 2026. Four frames were scored for each available day: five minutes before sunset, at sunset, 10 minutes after sunset, and 20 minutes after sunset. The photo file contains 3,810 records across 953 days; 26 of 3,836 expected frame slots were missing and none were fabricated. HPWREN approved use of the archive and requested acknowledgement and digital copies of resulting publications. The approximately 1.2 GB local JPEG archive is not stored in Git.
+
+Weather and air-quality predictors come from Open-Meteo, using ERA5 reanalysis and its air-quality data for latitude 32.85 and longitude $-117.27$ in the America/Los\_Angeles timezone \cite{openmeteo}. The weather file has 959 daily rows and 78 columns over the same date range. It contains sunset-time values and evening averages from 30 minutes before to 30 minutes after sunset. Because ERA5 is reconstructed after the fact, it is not the same as an operational forecast issued before sunset; that distinction matters when interpreting the predictive models.
+
+Visibility required a supplement because the ERA5 visibility fields were empty for all 959 days. I used San Diego International Airport (SAN) ASOS/METAR visibility from the Iowa Environmental Mesonet \cite{iem}, taking the latest nonmissing observation at or before sunset. SAN had a usable prior observation for all 959 weather days, with a maximum lag of 60 minutes. METAR visibility is capped at 10 statute miles, so a value of 10 means at least 10 miles, not an exact measurement.
+
+One row in the analysis file is one photographed sunset day. The main analysis sample contains 953 days. Table~\ref{tab:keyvars} lists the outcome and the seven predictors used in both predictive models. The full codebook is in Appendix~A.
+
+\begin{table}[htbp]
+\centering
+\caption{Outcome and model predictors. One row is one photographed sunset day.}
+\label{tab:keyvars}
+\begin{tabular}{lll}
+\toprule
+Variable & Units & Definition \\
+\midrule
+Day score & 0--100 & Rank-weighted sunset, +10, and +20 frame score \\
+Beautiful flag & 1/0 & 1 if day score is at least 70, otherwise 0 \\
+Low cloud cover & \% & Low-level cloud cover at sunset \\
+High cloud cover & \% & High-level cloud cover at sunset \\
+Relative humidity & \% & Relative humidity at sunset \\
+Temperature & $^\circ$F & Sunset air temperature, converted from Celsius \\
+Aerosol optical depth & unitless & Aerosol optical depth at sunset \\
+Season & category & Winter, spring, summer, or fall \\
+Sun-descent angle & degrees & Sun-elevation drop from sunset to +20 minutes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The outcome and predictors were kept independent by design. The score comes from photographs; predictors come from weather, air quality, calendar season, and solar geometry. Commercial sunset-forecast scores were not used as either outcome or predictors, because those scores are themselves computed from weather and would make the exercise circular.

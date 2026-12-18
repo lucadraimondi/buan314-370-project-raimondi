@@ -1,1 +1,11 @@
-% King wording required before final compile.
+\section{Business problem}
+The decision-maker is the product team behind a consumer sunset-forecast product for beach-area users. Each afternoon, the team must decide whether to alert users that tonight's sunset is worth going out for and how confidently to describe it. Secondary users include boat tours, beachfront restaurants, and photographers deciding which evenings to promote, staff, or discount.
+
+\subsection{Descriptive problem}
+Using a fixed La Jolla sky camera's daily photo archive, describe how sunset appearance varied across 953 days from April 2024 through December 2026: how often sunsets were colorful, plain, or overcast; how appearance changed by season; and what weather accompanied the best and worst sunsets. The outcome is the daily sunset score derived from photographs, one row is one day, and the value is a factual base rate for how many evenings are worth promoting.
+
+\subsection{Predictive problem}
+Using weather and air-quality information available before sunset, predict tonight's sunset appearance for the forecast product. The regression target is the numeric day score, a rank-weighted 60/30/10 combination of frames at sunset, 10 minutes after sunset, and 20 minutes after sunset. The classification target is a yes/no beautiful-sunset flag, coded 1 when the day score is at least 70 and 0 otherwise. The prediction moment is before sunset, when the product would send or withhold an alert. Both targets are modeled with ordinary linear regression; for the yes/no target, this is a linear probability model.
+
+\subsection{Prescriptive problem}
+Propose an afternoon alert and promotion policy that chooses a predicted-probability threshold by weighing false alarms against missed spectacular sunsets, subject to not alerting so often that users ignore the product. The proposal can later extend to a weekly planning view for businesses deciding which evenings to promote or staff. This report carries out the descriptive problem in full, makes a first predictive pass, and leaves the prescriptive version as a proposal rather than an implemented optimization.

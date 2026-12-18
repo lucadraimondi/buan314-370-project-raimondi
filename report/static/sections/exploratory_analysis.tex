@@ -1,1 +1,87 @@
-% King wording required before final compile.
+\section{Exploratory analysis}
+\subsection{How often is a sunset beautiful?}
+The day-score distribution is split rather than bell-shaped. Across 953 days, the mean score was 41.4 and the median was 54.8. The first quartile was 2.4 and the third quartile was 70.4, showing how much mass sits near both dull and good outcomes. Scores below 15 made up 35.7\% of evenings; 15--39 made up 8.3\%; 40--59 made up 10.1\%; 60--74 made up 35.0\%; and 75 or higher made up 10.9\%. The maximum observed score was 89.6, so no evening reached the 90--100 band.
+
+I set the beautiful cutoff at 70 after viewing examples near candidate thresholds. In my bands, 70--79 is a good sunset, 80--89 is excellent, 90--100 would be incredible, 60--69 is okay, and below 60 is nothing to notice. At the 70 cutoff, 254 of 953 evenings, or 26.7\%, were beautiful. Figure~\ref{fig:distribution} shows the thin middle and the size of the beautiful group.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure_01_score_distribution.pdf}
+\caption{Day-score distribution for 953 photographed La Jolla sunsets. The dashed line marks the beautiful cutoff at 70.}
+\label{fig:distribution}
+\end{figure}
+
+\subsection{When during the evening does the best frame occur?}
+The best frame usually came after sunset. Among 951 complete-frame days, the +20 minute frame was highest on 477 days, or 50.2\%. The $-5$ frame was highest on 20.7\%, sunset on 14.5\%, and +10 on 14.6\%. This surprised me: I expected sunset or +10 to win. Table~\ref{tab:frames} reports the frame means, medians, and winning shares. The result supports keeping afterglow frames in the day score rather than judging the evening only at the moment the sun disappears.
+
+\begin{table}[htbp]
+\centering
+\caption{Frame timing. Winning shares use the 951 days with all four frames.}
+\label{tab:frames}
+\begin{tabular}{lrrrr}
+\toprule
+Frame & Days available & Mean score & Median score & Share highest \\
+\midrule
+$-5$ minutes & 951 & 38.0 & 45.0 & 20.7\% \\
+Sunset & 953 & 35.4 & 31.5 & 14.5\% \\
++10 minutes & 953 & 36.1 & 39.9 & 14.6\% \\
++20 minutes & 953 & 42.0 & 56.1 & 50.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Which seasons produce the best sunsets?}
+Winter and fall were the strongest seasons. Winter had 186 days, mean score 52.2, median 67.0, and 62.4\% of evenings at 60 or higher. Fall had 271 days, mean 49.4, median 66.3, and 56.1\% at 60 or higher. Spring and summer were much weaker at the median: spring median 24.7 across 220 days and summer median 20.6 across 276 days. This also surprised me because I expected spring and summer to be best.
+
+Figure~\ref{fig:season} shows every evening by season. The beautiful share was about 35\% in winter and fall, compared with about 16\% in spring and 21\% in summer. Figure~\ref{fig:bands} shows the same seasonal pattern as score-band shares. In spring, 65\% of evenings scored below 60; in summer, 66\% did. In winter, only 38\% were below 60, and in fall, 44\% were.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure_02_score_by_season.pdf}
+\caption{Day score by season. Each dot is one evening; labels show the share scoring at least 70.}
+\label{fig:season}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure_06_score_band_by_season.pdf}
+\caption{Score-band shares within each season. No day scored 90 or higher.}
+\label{fig:bands}
+\end{figure}
+
+\subsection{What weather accompanied the best and worst evenings?}
+Low cloud separated the extremes most clearly. In the bottom score decile, mean low cloud cover was 49.2\%; in the middle group it was 13.0\%; and in the top decile it was 1.6\%. Median low cloud was 51.6\% in the bottom decile and 0\% in both the middle and top groups. Total cloud was also higher on the worst evenings, with mean 66.0\% in the bottom decile versus 33.0\% in the top decile. High cloud behaved differently: mean high cloud was 27.3\% in the bottom decile, 13.5\% in the middle, and 30.1\% in the top decile. That pattern is why high cloud was kept as a separate predictor rather than treating all cloud as the same.
+
+Humidity was higher on poor evenings: mean relative humidity was 82.3\% in the bottom decile and 74.7\% in the top decile. Temperature was lower on poor evenings, with means of 16.5$^\circ$C in the bottom decile and 19.8$^\circ$C in the top decile. Wind speed was also higher in the bottom decile, 8.6 km/h versus 6.5 km/h in the top decile. Aerosol optical depth was highest in the bottom decile, mean 0.203, compared with 0.148 in the top decile.
+
+Two results need care. Visibility barely separated the groups: mean SAN visibility was 9.4 miles in the bottom decile and 9.8 miles in the top decile, with median 10 miles in every group. I expected visibility to help more, but the measurement is capped at 10 miles and most days sit at that cap. PM2.5 was higher on top-decile days, mean 15.7 $\mu$g/m$^3$, than on bottom-decile days, mean 13.0 $\mu$g/m$^3$. I found that interesting; it does not by itself show that particulates cause better sunsets.
+
+\subsection{Does low cloud matter within seasons?}
+Yes. Low cloud correlation with score was $-0.501$ overall. Within seasons, it remained negative every time: winter $-0.545$, spring $-0.608$, summer $-0.414$, and fall $-0.412$. Figure~\ref{fig:lowcloud} shows the downward pattern in each season. The seasonal difference in sunset quality is therefore not only a story about different average cloud amounts; on days with more low cloud, scores tended to be lower inside each season too.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure_03_low_cloud_score_season.pdf}
+\caption{Day score against low cloud cover within each season. The dashed line is the beautiful cutoff at 70.}
+\label{fig:lowcloud}
+\end{figure}
+
+\subsection{Does temperature matter within seasons?}
+Temperature correlation with score was $0.224$ overall and positive within every season: winter $0.164$, spring $0.286$, summer $0.547$, and fall $0.228$. Figure~\ref{fig:temperature} separates evenings by low-cloud group. The title I chose was ``Temperature helps most when low cloud is absent,'' because the warm-evening pattern is clearest when low cloud is not blocking the horizon. This descriptive pattern later mattered because my pre-model expectation for temperature was negative, while the fitted model also gave temperature a positive coefficient.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figure_04_temperature_within_season.pdf}
+\caption{Day score against sunset temperature within each season, grouped by low cloud cover.}
+\label{fig:temperature}
+\end{figure}
+
+\subsection{Correlation summary}
+Figure~\ref{fig:heatmap} ends the exploration with pairwise correlations among day score and selected sunset-time weather variables. Low cloud had the strongest single correlation with score at $-0.501$. Other notable correlations were aerosol optical depth $-0.359$, total cloud $-0.356$, humidity $-0.350$, wind speed $-0.256$, temperature $0.224$, PM2.5 $0.171$, visibility $0.108$, and high cloud $-0.054$. These are associations in historical data, not proof that changing one variable would change the sunset.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/figure_05_correlation_heatmap.pdf}
+\caption{Pairwise correlations among day score and selected sunset-time weather variables, $n=953$ days.}
+\label{fig:heatmap}
+\end{figure}
