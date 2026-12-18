@@ -60,3 +60,5 @@
 - 2026-12-17: Claude built interactive HTML with six rebuilt figures, explorer, and generated Try an evening sunset scene; verified 254/953 beautiful evenings (26.7%). Saved as docs/index.html for GitHub Pages.
 
 - 2026-12-17: King decided not to do optional recorded presentation; removed recording placeholder from static report title page.
+
+- 2026-12-17: King expanded scorer limitation: pastel colors, sun rays through clouds, and colors bouncing off clouds are underrated; scorer favors mostly clear golden sky. Added to static and interactive reports.
