@@ -97,7 +97,7 @@ The main processed file contains 953 photographed days. The sensitivity file con
 \texttt{boundary\_layer\_height\_avg\_pm30} & numeric & m & Depth of the atmospheric boundary layer, averaged from 30 minutes before to 30 minutes after sunset & Sensitivity file only; first 68 photographed-period days missing in raw weather; descriptive only \\
 \texttt{total\_column\_integrated\_water\_vapour\_avg\_pm30} & numeric & kg/m\textsuperscript{2} & Total water vapour in the atmospheric column, averaged from 30 minutes before to 30 minutes after sunset & Sensitivity file only; first 68 photographed-period days missing in raw weather; descriptive only \\
 \texttt{beautiful} & integer & 1/0 & 1 if `day\_score\_60\_30\_10` is 70 or higher, otherwise 0 & Yes/no outcome for the linear probability model; 254 of 953 days coded 1 \\
-\texttt{temperature\_f} & numeric & \textdegree{}F & temperature\_2m` converted from Celsius: \textdegree{}F = \textdegree{}C × 9/5 + 32 & Part 8 predictor; same information as `temperature\_2m`, reported in Fahrenheit \\
+\texttt{temperature\_f} & numeric & \textdegree{}F & temperature\_2m` converted from Celsius: \textdegree{}F = \textdegree{}C $\times$ 9/5 + 32 & Part 8 predictor; same information as `temperature\_2m`, reported in Fahrenheit \\
 \texttt{sun\_descent\_deg} & numeric & degrees & Drop in sun elevation from sunset to 20 minutes after sunset: `sun\_elevation\_deg` at offset 0 minus `sun\_elevation\_deg` at offset +20 & Part 8 predictor chosen by King, 2026-12-17; known in advance from date and location; observed range about 3.62 to 4.21 degrees \\
 \bottomrule
 \end{longtable}
