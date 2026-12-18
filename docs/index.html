@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can Weather Predict a Beautiful La Jolla Sunset?</title>
+<meta name="claude:search" content="An interactive data report on La Jolla sunsets scored from camera photos and matched to weather. Readers move a beautiful cutoff slider, pick a season, and hover charts: a histogram, season strip plot, stacked band bars, scatter panels and a correlation heat map. It also covers two linear models, three scenarios and a proposed alert threshold.">
+<style>
+:root{
+  color-scheme: light;
+  --ink:#191919; --ink2:#666666; --ink3:#8a8a8a; --rule:#e7e7e7; --axis:#c2c2c2;
+  --bg:#ffffff; --panel:#f7f6f4;
+  --winter:#1757ac; --spring:#00a888; --summer:#d99a00; --fall:#b8336a;
+  --b0:#d9d9d9; --b1:#f0a060; --b2:#d9661c; --b3:#a9430a;
+  --c0:#84b9f3; --c1:#2370cd; --c2:#0e3d7e;
+  --accent:#d9661c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--rule);padding:40px 0 28px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0 0 14px;letter-spacing:-.01em;font-weight:750}
+.byline{color:var(--ink2);font-size:15px;margin:0}
+.byline a{color:var(--ink2)}
+.bandkey{display:flex;height:6px;margin:22px 0 0;border-radius:3px;overflow:hidden;max-width:360px}
+.bandkey span{flex:1}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
+nav.toc a{color:var(--ink2);text-decoration:none}
+nav.toc a:hover{color:var(--ink);text-decoration:underline}
+section{padding:36px 0 8px}
+h2{font-size:24px;line-height:1.25;margin:0 0 12px;font-weight:720}
+h2 .num{color:var(--ink3);font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px;max-width:70ch}
+.lede{font-size:18px;color:#2b2b2b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:22px 0 8px}
+.stat{background:#fff;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.1;font-weight:720;letter-spacing:-.01em}
+.stat > span{display:block;font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.35}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+figure.fig{margin:22px 0 30px;padding:0}
+.fig .flabel{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px}
+.fig h4{font-size:19px;line-height:1.3;margin:0 0 3px;font-weight:720}
+.fig .sub{font-size:14.5px;color:var(--ink2);margin:0 0 10px}
+.fig .cap{font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.fig .why{font-size:13px;color:var(--ink2);margin:4px 0 0}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink2);margin:0 0 6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.legend .ln{width:18px;height:3px;border-radius:2px;vertical-align:3px}
+
+.controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 26px;background:var(--panel);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.ctl label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:4px;font-weight:600}
+.ctl output{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:min(320px,70vw);accent-color:var(--accent);height:28px}
+select{font:inherit;font-size:15px;padding:6px 30px 6px 10px;border:1px solid #cfcfcf;border-radius:8px;background:#fff;color:var(--ink)}
+.summary{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.summary b{font-size:34px;line-height:1;font-weight:760;font-variant-numeric:tabular-nums}
+.summary span{font-size:14.5px;color:#333}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.toggles button{font:inherit;font-size:13.5px;border:1px solid #cfcfcf;background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px 5px 9px;cursor:pointer;min-height:32px}
+.toggles button i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.toggles button[aria-pressed=false]{color:var(--ink3);border-style:dashed}
+.toggles button[aria-pressed=false] i{opacity:.25}
+.toggles .hint{font-size:12.5px;color:var(--ink3);align-self:center}
+
+table{border-collapse:collapse;font-size:14px;width:100%;margin:8px 0 18px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12.5px;color:var(--ink2);font-weight:650;border-bottom:1px solid #cfcfcf}
+td.n,th.n{text-align:right}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0 6px}
+.models > *{min-width:0}
+@media (max-width:700px){.models{grid-template-columns:1fr}}
+.card{border:1px solid var(--rule);border-radius:10px;padding:16px}
+.card h3{margin:0 0 8px}
+.card .big{display:flex;gap:22px;margin:4px 0 10px}
+.card .big div b{display:block;font-size:26px;font-weight:720;font-variant-numeric:tabular-nums}
+.card .big div span{font-size:12.5px;color:var(--ink2)}
+.eq{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap;margin:8px 0}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:640px){.tiers{grid-template-columns:1fr}}
+.tier{border-radius:10px;padding:16px;border:1px solid var(--rule)}
+.tier.skip{border-left:5px solid #9a9a9a}
+.tier.look{border-left:5px solid var(--accent)}
+.tier h3{margin:0 0 4px}
+.tier .rule{font-size:13px;color:var(--ink2);margin:0 0 8px}
+.tier ul{margin:0;padding-left:18px;font-size:14.5px}
+blockquote{margin:12px 0 18px;padding:2px 0 2px 16px;border-left:3px solid var(--accent);color:#2b2b2b;max-width:70ch}
+ul.lim{padding-left:20px;max-width:72ch}
+ul.lim li{margin-bottom:8px}
+footer{border-top:1px solid var(--rule);margin-top:30px;padding:22px 0 40px;font-size:13px;color:var(--ink2)}
+footer p{max-width:none}
+#tip{position:fixed;z-index:10;pointer-events:none;background:#fff;color:var(--ink);border:1px solid #d6d6d6;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:8px 10px;font-size:13px;line-height:1.4;max-width:240px;opacity:0;transition:opacity .08s}
+#tip.on{opacity:1}
+#tip .t{font-weight:700;margin-bottom:2px}
+#tip .k{color:var(--ink2)}
+.note{font-size:13px;color:var(--ink2)}
+
+/* ---------- sunset scene ---------- */
+.scene-sec{padding-top:30px}
+.scene{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+@media (max-width:760px){.scene{grid-template-columns:minmax(0,1fr)}
+  .scene > div:first-child{position:sticky;top:0;z-index:3;background:#fff;padding:6px 0 8px;box-shadow:0 8px 10px -10px rgba(0,0,0,.25)}
+  .readout{gap:6px;margin-top:8px}.readout div{padding:7px 9px}.readout b{font-size:20px}.readout span{font-size:11.5px}
+  .readout .warn{font-size:11px}.alert .pill{font-size:13.5px;padding:4px 11px}.alert p{font-size:12px}}
+.stage{position:relative;border-radius:12px;overflow:hidden;background:#1a2340;aspect-ratio:16/10}
+.stage canvas{display:block;width:100%;height:100%}
+.stage .chip{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.88);color:#191919;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.readout div{border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.readout b{display:block;font-size:26px;line-height:1.1;font-weight:740;font-variant-numeric:tabular-nums}
+.readout span{font-size:12.5px;color:var(--ink2)}
+.readout .warn{display:block;font-size:12px;color:#a9430a;margin-top:3px}
+.alert{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.alert .pill{font-weight:700;font-size:15px;border-radius:999px;padding:6px 14px;white-space:nowrap;border:1.5px solid transparent}
+.alert .pill.skip{background:#ececec;color:#3d3d3d}
+.alert .pill.mid{background:#fff;color:#3d3d3d;border-color:#cfcfcf;border-style:dashed}
+.alert .pill.look{background:#d9661c;color:#fff}
+.alert p{margin:0;font-size:13.5px;color:var(--ink2)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.presets button{font:inherit;font-size:14px;border:1px solid #cfcfcf;background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.presets button[aria-pressed=true]{background:#191919;color:#fff;border-color:#191919}
+.sliders{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.sl label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink2);font-weight:600}
+.sl label output{color:var(--ink);font-variant-numeric:tabular-nums}
+.sl input[type=range]{width:100%;height:30px}
+.sl select{width:100%}
+.scene .fine{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+input[type=range]:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #2370cd;outline-offset:2px}
+.trade{border:1px solid var(--rule);border-radius:10px;padding:16px;margin:16px 0}
+.trade .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:640px){.trade .row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trade .row div b{display:block;font-size:24px;font-weight:720;font-variant-numeric:tabular-nums}
+.trade .row div span{font-size:12.5px;color:var(--ink2)}
+.trade .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eee;margin-top:12px}
+.trade .bar i{display:block;height:100%;transition:width .25s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.controls,.toggles{display:none}}
+</style>
+</head>
+<body>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<header class="top wrap">
+  <p class="kicker">BUAN 314/370 Project · Fall 2026 · Interactive report</p>
+  <h1>Can Weather Predict a Beautiful La Jolla Sunset?</h1>
+  <p class="byline">Luca Raimondi · Static report and replication files: <a href="https://github.com/lucadraimondi/buan314-370-project-raimondi">github.com/lucadraimondi/buan314-370-project-raimondi</a></p>
+  <div class="bandkey" aria-hidden="true"><span style="background:var(--b0)"></span><span style="background:var(--b1)"></span><span style="background:var(--b2)"></span><span style="background:var(--b3)"></span></div>
+</header>
+
+<nav class="toc wrap" aria-label="Sections">
+  <a href="#summary">Summary</a><a href="#try">Try an evening</a><a href="#problem">Problem</a><a href="#data">Data</a><a href="#explore">Exploration</a><a href="#models">Models</a><a href="#scenarios">Scenarios</a><a href="#recommend">Recommendation</a><a href="#limits">Limitations</a><a href="#ai">AI use</a>
+</nav>
+
+<main class="wrap">
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p class="lede">This report asks whether weather known before sunset can help a consumer sunset forecast product decide when to tell beach area users that an evening is worth going out for. The outcome was scored from HPWREN photographs of <span data-k="n"></span> La Jolla sunsets from April 23, 2024 to December 7, 2026, and matched to sunset time weather and air quality data.</p>
+  <div class="stats">
+    <div class="stat"><b data-k="pctBeautiful"></b><span>of evenings reached the beautiful cutoff of 70 (<span data-k="nBeautiful"></span> of <span data-k="n"></span>)</span></div>
+    <div class="stat"><b data-k="pctDull"></b><span>scored below 15. Sunsets split sharply; no day reached 90</span></div>
+    <div class="stat"><b data-k="corrLow"></b><span>correlation of low cloud with score, the clearest weather signal</span></div>
+    <div class="stat"><b data-k="r2"></b><span>of score variation explained by the score model; typical error <span data-k="rmse"></span> points</span></div>
+  </div>
+  <p>Winter and fall produced the strongest seasons, with medians of <span data-k="medWinter"></span> and <span data-k="medFall"></span>, compared with <span data-k="medSpring"></span> in spring and <span data-k="medSummer"></span> in summer. The beautiful sunset model explained <span data-k="r2lpm"></span> and barely beat always guessing "not beautiful." The models are better at identifying evenings to skip than guaranteeing a beautiful sunset, so I recommend a cautious two tier alert: below 0.20 predicted probability, "skip tonight"; at 0.40 or higher, "worth a look," not a promise.</p>
+</section>
+
+
+<section id="try" class="scene-sec">
+  <h2>Try an evening</h2>
+  <p>Set the weather for an evening, or pick one of my three approved scenarios. The scene redraws, and the two fitted models from Section 4 give the predicted score, the predicted chance of a beautiful sunset, and the alert the product would send.</p>
+  <div class="scene">
+    <div>
+      <div class="stage"><canvas id="sky" aria-label="Illustrative sunset scene that changes with the chosen weather"></canvas><span class="chip">Illustration, not a photo or a forecast</span></div>
+      <div class="readout">
+        <div><b id="oScore"></b><span>Predicted day score (0 to 100)</span><em class="warn" id="oScoreW"></em></div>
+        <div><b id="oProb"></b><span>Predicted probability of a beautiful sunset</span><em class="warn" id="oProbW"></em></div>
+        <div class="alert"><span class="pill" id="oPill"></span><p id="oMsg"></p></div>
+      </div>
+    </div>
+    <div>
+      <div class="presets" id="presets"></div>
+      <div class="sliders" id="sliders"></div>
+      <p class="fine">Slider ranges are the ranges observed in the 953 days. The scene is a drawing driven by the inputs and the predicted score: it shows the idea (a flat gray marine layer, high cloud lit from below, haze) and is not how the camera saw any real evening. Predictions use the same seven predictors and linear models as the static report, refit in this page from the embedded data; they are associations, not a guarantee.</p>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <h2><span class="num">1</span>Business problem</h2>
+  <p>The decision maker is the product team behind a consumer sunset forecast product for beach area users. Each afternoon, the team must decide whether to alert users that tonight's sunset is worth going out for and how confidently to describe it. Secondary users include boat tours, beachfront restaurants, and photographers deciding which evenings to promote, staff, or discount.</p>
+  <p><b>Descriptive:</b> how often sunsets were colorful, plain, or overcast, how appearance changed by season, and what weather accompanied the best and worst evenings. <b>Predictive:</b> predict tonight's day score and a yes/no beautiful flag (score of 70 or more) from weather and air quality known before sunset, using linear regression and a linear probability model. <b>Prescriptive:</b> a proposed afternoon alert threshold that weighs false alarms against missed spectacular sunsets.</p>
+</section>
+
+<section id="data">
+  <h2><span class="num">2</span>Data</h2>
+  <p>The sunset outcome comes from the HPWREN Theatre District LLN west camera in La Jolla. Four frames were scored each day: five minutes before sunset, at sunset, and 10 and 20 minutes after. The photo file has 3,810 records across 953 days; 26 of 3,836 expected frame slots were missing and none were fabricated. The day score is a rank weighted 60/30/10 combination of the sunset, +10 and +20 frames.</p>
+  <p>Weather and air quality come from Open-Meteo (ERA5 reanalysis and its air quality data) at latitude 32.85, longitude −117.27. Because ERA5 is reconstructed after the fact, it is not the same as an operational forecast issued before sunset. Visibility comes from San Diego International Airport (SAN) observations via the Iowa Environmental Mesonet, capped at 10 miles. One row is one photographed sunset day; the analysis sample is <span data-k="n"></span> days.</p>
+  <p class="note">Every chart on this page is drawn by the page's own code from the 953 daily rows embedded in this file, except two parts that the daily file does not carry: the frame timing table and the correlations among weather variables in Figure 6, which are copied from the static report's R output.</p>
+</section>
+
+<section id="explore">
+  <h2><span class="num">3</span>Exploratory analysis</h2>
+
+  <h3>How often is a sunset beautiful?</h3>
+  <p>The day score distribution is split rather than bell shaped. Across <span data-k="n"></span> days the mean score was <span data-k="mean"></span> and the median was <span data-k="median"></span>. I set the beautiful cutoff at 70 after viewing examples near candidate thresholds. In my bands, below 60 is nothing to notice, 60 to 69 is okay, 70 to 79 is good, 80 to 89 is excellent, and 90 to 100 would be incredible. No evening reached 90.</p>
+
+  <figure class="fig" id="f1">
+    <p class="flabel">Figure 1 · Explorer</p>
+    <h4>Sunsets cluster as dull or good, with a thin middle</h4>
+    <p class="sub">Day score, 0 to 100, one bar per 5 points. Move the cutoff or pick a season to see how many evenings clear it.</p>
+    <div class="controls">
+      <div class="ctl"><label for="cut">Beautiful cutoff: <output id="cutOut">70</output></label><input id="cut" type="range" min="60" max="90" step="1" value="70"></div>
+      <div class="ctl"><label for="seasonSel">Season</label>
+        <select id="seasonSel"><option value="All">All seasons</option><option>Winter</option><option>Spring</option><option>Summer</option><option>Fall</option></select></div>
+      <div class="summary" aria-live="polite"><b id="sumPct"></b><span id="sumTxt"></span></div>
+    </div>
+    <div class="legend" id="lgBands"></div>
+    <div class="chart" id="c1"></div>
+    <p class="cap">Source: HPWREN photos; n = <span id="c1n"></span> photographed days. Bar colors show my score bands; the shaded area is at or above the chosen cutoff.</p>
+  </figure>
+
+  <h3>When during the evening does the best frame occur?</h3>
+  <p>The best frame usually came after sunset. Among 951 complete frame days, the +20 minute frame was highest on 477 days, or 50.2%. This surprised me: I expected sunset or +10 to win. It supports keeping afterglow frames in the day score rather than judging the evening only at the moment the sun disappears.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Frame</th><th class="n">Days available</th><th class="n">Mean score</th><th class="n">Median score</th><th class="n">Share highest</th></tr></thead>
+    <tbody>
+      <tr><td>−5 minutes</td><td class="n">951</td><td class="n">38.0</td><td class="n">45.0</td><td class="n">20.7%</td></tr>
+      <tr><td>Sunset</td><td class="n">953</td><td class="n">35.4</td><td class="n">31.5</td><td class="n">14.5%</td></tr>
+      <tr><td>+10 minutes</td><td class="n">953</td><td class="n">36.1</td><td class="n">39.9</td><td class="n">14.6%</td></tr>
+      <tr><td><b>+20 minutes</b></td><td class="n">953</td><td class="n">42.0</td><td class="n">56.1</td><td class="n"><b>50.2%</b></td></tr>
+    </tbody></table></div>
+  <p class="note">Winning shares use the 951 days with all four frames. Values copied from the static report, Table 2.</p>
+
+  <h3>Which seasons produce the best sunsets?</h3>
+  <p>Winter and fall were the strongest seasons: winter median <span data-k="medWinter"></span> across <span data-k="nWinter"></span> days and fall median <span data-k="medFall"></span> across <span data-k="nFall"></span> days, against spring <span data-k="medSpring"></span> across <span data-k="nSpring"></span> days and summer <span data-k="medSummer"></span> across <span data-k="nSummer"></span> days. This also surprised me because I expected spring and summer to be best.</p>
+
+  <figure class="fig" id="f2">
+    <p class="flabel">Figure 2</p>
+    <h4>Winter and fall produce the most beautiful sunsets</h4>
+    <p class="sub">Each dot is one evening; labels show the share scoring at least 70.</p>
+    <div class="chart" id="c2"></div>
+    <p class="cap">Source: HPWREN photos; n = <span data-k="n"></span> photographed days.</p>
+    <p class="why">Hover or tap an evening for its date, score, season and band. Dots are spread sideways at random (fixed seed) so they don't hide each other.</p>
+  </figure>
+
+  <figure class="fig" id="f3">
+    <p class="flabel">Figure 3</p>
+    <h4>Good sunsets are a winter and fall product</h4>
+    <p class="sub">Score band shares within each season; no day scored 90 or higher.</p>
+    <div class="legend" id="lgBands2"></div>
+    <div class="chart" id="c3"></div>
+    <p class="cap">Source: HPWREN photos; n = <span data-k="n"></span> photographed days.</p>
+    <p class="why">Hover or tap a segment for the season, band, count and share, including segments too small to label.</p>
+  </figure>
+
+  <h3>What weather accompanied the best and worst evenings?</h3>
+  <p>Low cloud separated the extremes most clearly. In the bottom score decile, mean low cloud cover was 49.2%; in the top decile it was 1.6%. High cloud behaved differently: mean high cloud was 27.3% in the bottom decile, 13.5% in the middle, and 30.1% in the top decile, which is why high cloud was kept as a separate predictor rather than treating all cloud as the same. Visibility barely separated the groups because the SAN measure is capped at 10 miles and most days sit at the cap.</p>
+
+  <h3>Does low cloud matter within seasons?</h3>
+  <p>Yes. The low cloud correlation with score was <span data-k="corrLow"></span> overall, and it stayed negative in every season: winter <span data-k="rLowWinter"></span>, spring <span data-k="rLowSpring"></span>, summer <span data-k="rLowSummer"></span>, and fall <span data-k="rLowFall"></span>.</p>
+
+  <figure class="fig" id="f4">
+    <p class="flabel">Figure 4</p>
+    <h4>Low cloud blocks the sunset in every season</h4>
+    <p class="sub">Gray dots are all evenings; colored dots and black fitted lines show each season. Dashed line is the beautiful cutoff (70).</p>
+    <div class="toggles" id="tg4"></div>
+    <div class="chart" id="c4"></div>
+    <p class="cap">Source: HPWREN photos and ERA5/Open-Meteo weather; n = <span data-k="n"></span> days.</p>
+    <p class="why">Most evenings sit at 0% low cloud, so points pile up. Turn seasons off to compare one against the gray backdrop, and hover or tap a point for its details.</p>
+  </figure>
+
+  <h3>Does temperature matter within seasons?</h3>
+  <p>Temperature correlation with score was <span data-k="corrTemp"></span> overall and positive within every season: winter <span data-k="rTWinter"></span>, spring <span data-k="rTSpring"></span>, summer <span data-k="rTSummer"></span>, and fall <span data-k="rTFall"></span>. The warm evening pattern is clearest when low cloud is not blocking the horizon.</p>
+
+  <figure class="fig" id="f5">
+    <p class="flabel">Figure 5</p>
+    <h4>Temperature helps most when low cloud is absent</h4>
+    <p class="sub">Lines are fitted by low cloud group; dashed line is the beautiful cutoff (70).</p>
+    <div class="toggles" id="tg5"></div>
+    <div class="chart" id="c5"></div>
+    <p class="cap">Source: HPWREN photos and ERA5/Open-Meteo weather; n = <span data-k="n"></span> days.</p>
+    <p class="why">The three groups overlap, so turn groups on and off to see each fitted line on its own. Hover or tap a point for its details.</p>
+  </figure>
+
+  <h3>Correlation summary</h3>
+  <p>Low cloud had the strongest single correlation with score. These are associations in historical data, not proof that changing one variable would change the sunset.</p>
+
+  <figure class="fig" id="f6">
+    <p class="flabel">Figure 6</p>
+    <h4>Low cloud has the strongest link to sunset score</h4>
+    <p class="sub">Pairwise correlations among day score and sunset time weather variables. Blue is negative, red is positive.</p>
+    <div class="legend" id="lgCorr"></div>
+    <div class="chart" id="c6"></div>
+    <p class="cap">Source: HPWREN photos, ERA5/Open-Meteo, and SAN visibility; n = <span data-k="n"></span> days. Values from the static report's R output.</p>
+    <p class="why">Hover or tap a cell for the variable pair, r, and n.</p>
+  </figure>
+</section>
+
+<section id="models">
+  <h2><span class="num">4</span>Predictive models</h2>
+  <p>Both models used the same seven predictors, chosen before fitting: low cloud cover, high cloud cover, relative humidity, temperature in Fahrenheit, aerosol optical depth, season, and sun descent angle (the drop in sun elevation from sunset to 20 minutes after). Winter is the reference season. Both were fitted on all <span data-k="n"></span> days and judged on those same days, with no data split, so the reported fit is optimistic for future evenings.</p>
+  <div class="models">
+    <div class="card">
+      <h3>Score regression</h3>
+      <div class="big"><div><b data-k="r2"></b><span>R², variation explained</span></div><div><b data-k="rmse"></b><span>RMSE, score points</span></div></div>
+      <div class="eq">Score = −73.347 − 0.423·Low − 0.057·High − 0.358·Humidity + 0.756·Temp°F − 64.080·Aerosol − 10.613·Spring − 13.577·Summer − 13.440·Fall + 30.310·Descent</div>
+      <p class="note">Each extra point of low cloud goes with 0.423 fewer score points, holding the others fixed. It captured real signal but left large evening to evening error.</p>
+    </div>
+    <div class="card">
+      <h3>Beautiful sunset model (linear probability)</h3>
+      <div class="big"><div><b data-k="r2lpm"></b><span>R²</span></div><div><b data-k="acc"></b><span>accuracy at 0.50 vs <span data-k="accBase"></span> always "no"</span></div></div>
+      <div class="eq">P(Beautiful) = −0.675 − 0.003615·Low + 0.000175·High − 0.003070·Humidity + 0.009896·Temp°F + 0.063118·Aerosol − 0.133·Spring − 0.142·Summer − 0.089·Fall + 0.171·Descent</div>
+      <p class="note"><span data-k="outRange"></span> of predicted probabilities fall outside the valid 0 to 1 range.</p>
+    </div>
+  </div>
+  <div class="tablewrap"><table style="max-width:560px">
+    <thead><tr><th>At a 0.50 cutoff</th><th class="n">Predicted not beautiful</th><th class="n">Predicted beautiful</th></tr></thead>
+    <tbody>
+      <tr><td>Actually not beautiful</td><td class="n" data-k="tn"></td><td class="n" data-k="fp"></td></tr>
+      <tr><td>Actually beautiful</td><td class="n" data-k="fn"></td><td class="n" data-k="tp"></td></tr>
+    </tbody></table></div>
+
+  <h3>My interpretation</h3>
+  <blockquote>I was surprised by how little the model explains and how low its confidence is. I do not know what else goes into a sunset being beautiful or not. I thought cloud cover would affect the sunset much more, but it is not nearly as much as I expected. I would trust very low predictions more than beautiful predictions. If the model says it is a beautiful sunset tonight, I would take that with a grain of salt.</blockquote>
+</section>
+
+<section id="scenarios">
+  <h2><span class="num">5</span>Three decision scenarios</h2>
+  <p>Predictions for three very different evenings I approved. All predictor values are inside the observed ranges. The marine layer scenario predicts outside both valid scales; that is a limitation of forcing a straight line model onto a split outcome, not a literal forecast.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Scenario</th><th class="n">Low %</th><th class="n">High %</th><th class="n">Humidity %</th><th class="n">Temp °F</th><th class="n">Aerosol</th><th>Season</th><th class="n">Descent °</th><th class="n">Pred. score</th><th class="n">Pred. prob.</th></tr></thead>
+    <tbody id="scen"></tbody></table></div>
+  <p class="note">Predictions from the R model output (static report, Table 4). Plugging values into the rounded equations above gives results within a few thousandths.</p>
+</section>
+
+<section id="recommend">
+  <h2><span class="num">6</span>Recommendation: a cautious two tier alert</h2>
+  <p>The models add a cautious alerting signal, not certainty. The low end is much more trustworthy than the high end, which matches my interpretation that very low predictions are the part I would trust.</p>
+  <div class="tiers">
+    <div class="tier skip">
+      <h3>"Skip tonight"</h3>
+      <p class="rule">Predicted probability below 0.20</p>
+      <ul><li><span data-k="skipN"></span> historical evenings fell here</li><li>only <span data-k="skipB"></span> of them were actually beautiful</li></ul>
+    </div>
+    <div class="tier look">
+      <h3>"Worth a look"</h3>
+      <p class="rule">Predicted probability 0.40 or higher · not a guarantee</p>
+      <ul><li><span data-k="lookN"></span> alerts would have been sent</li><li>caught <span data-k="lookB"></span> of <span data-k="nBeautiful"></span> beautiful evenings</li><li><span data-k="lookFA"></span> false alarms; <span data-k="fa60"></span> of them scored 60 to 69, median <span data-k="faMed"></span>, only <span data-k="fa15"></span> below 15</li></ul>
+    </div>
+  </div>
+
+  <div class="trade">
+    <h3 style="margin:0 0 4px">Check the tradeoff behind 0.40</h3>
+    <p class="note" style="margin:0 0 8px">Move the alert threshold to see the same measures I used to choose 0.40, counted over the 953 historical evenings. At 0.40 they match the numbers above.</p>
+    <div class="ctl"><label for="thr">Alert when predicted probability is at least <output id="thrOut">0.40</output></label><input id="thr" type="range" min="0.10" max="0.70" step="0.05" value="0.40"></div>
+    <div class="row">
+      <div><b id="tA"></b><span>alerts sent</span></div>
+      <div><b id="tC"></b><span>beautiful evenings caught, of <span data-k="nBeautiful"></span></span></div>
+      <div><b id="tF"></b><span>false alarms</span></div>
+      <div><b id="tF6"></b><span>false alarms that still scored 60 to 69</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="tbC" style="background:#d9661c"></i><i id="tbF" style="background:#f0a060"></i></div>
+    <div class="legend" style="margin-top:6px"><span><i style="background:#d9661c"></i>Alert, beautiful</span><span><i style="background:#f0a060"></i>Alert, not beautiful</span><span><i style="background:#eeeeee"></i>No alert</span></div>
+  </div>
+  <p>I chose the 0.40 threshold after reviewing false alarms. Most were not terrible: a false alarm usually still meant an okay sunset. A missed beautiful evening remained common, because the threshold caught only about a third of beautiful evenings. For businesses, the same threshold can flag evenings for promotion or staffing, but the message should stay tentative. The product should sell guidance and timing, not certainty.</p>
+</section>
+
+<section id="limits">
+  <h2><span class="num">7</span>Limitations</h2>
+  <ul class="lim">
+    <li><b>One camera, one view.</b> A single fixed west facing La Jolla camera from April 23, 2024 to December 7, 2026. It does not represent every beach or viewing angle in San Diego. 26 expected frame slots were missing.</li>
+    <li><b>The score is a formula.</b> The photo score was locked after I ranked example frames. It can underrate pastel variety band sunsets, and peaks after +20 minutes are missed by design. The cutoff of 70 is my documented judgment, and no day reached 90, so the top band is untested.</li>
+    <li><b>Weather is reanalysis, not forecast.</b> ERA5 is reconstructed after the fact. Evening averages include minutes after sunset and were not used as predictors. SAN visibility is capped at 10 miles and measured at the airport, not the camera horizon. Boundary layer height and total column water vapour were left out of the main model; the 886 day sensitivity check is a next step.</li>
+    <li><b>Association, not causation.</b> Season, temperature, humidity, cloud, aerosols and sun descent move together through the year, so single coefficients are not the effect of changing one variable alone.</li>
+    <li><b>Optimistic fit.</b> Both models were fitted and judged on the same 953 rows. The linear probability model can predict below 0 or above 1.</li>
+  </ul>
+</section>
+
+<section id="ai">
+  <h2><span class="num">8</span>AI use and acknowledgements</h2>
+  <p>I used AI assistants, including Jit/Muse and Claude, as project partners. They helped brief and critique the project, write and revise R scripts, inspect figures, organize documentation, typeset the report, and check numbers against output tables. The code for this interactive page was written by Claude from my static report and the 953 row daily data file. I owned the project question, data decisions, beautiful sunset cutoff, predictor choices, expected directions, scenario approval, alert threshold choice, and interpretation. I ran the R scripts myself. The prompt log in the repository records the collaboration, and the postmortem assessing the AI partnership is written by me separately.</p>
+  <p><b>HPWREN acknowledgement.</b> Sunset images come from the High Performance Wireless Research and Education Network (HPWREN) Theatre District LLN west camera (tdlln-w-mobo-c), La Jolla. Use of the archive was approved by the HPWREN team, who asked for acknowledgement and digital copies of resulting publications. Archived HPWREN data are licensed CC BY-NC 4.0. Thank you to HPWREN.</p>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>Sources: HPWREN Theatre District LLN west camera archive (tdlln-w-mobo-c); Open-Meteo historical weather and air quality (ERA5), open-meteo.com; Iowa Environmental Mesonet ASOS/METAR archive, SAN visibility, mesonet.agron.iastate.edu.</p>
+  <p>Self contained page: no external libraries, fonts or images. All charts are SVG drawn by this page's code.</p>
+</footer>
+
+<script>
+"use strict";
+/* Embedded data: 953 daily rows, exported from R.
+   Columns: date, season, score, beautiful, low_cloud, high_cloud, humidity, temperature_f, aerosol, sun_descent_deg, predicted_score, predicted_probability */
+const COLS = ["date", "season", "score", "beautiful", "low_cloud", "high_cloud", "humidity", "temperature_f", "aerosol", "sun_descent_deg", "predicted_score", "predicted_probability"];
+const RAW = [["2024-04-23","Spring",2.3,0,100,0,79.4289,58.92,0.19,4.01,-0.794944,-0.13104],["2024-04-24","Spring",5.5,0,100,0,80,58.56,0.1188,4,2.986392,-0.142586],["2024-04-26","Spring",0.6,0,28.2924,0,84.9311,58.03,0.1,3.98,31.744836,0.091608],["2024-04-27","Spring",63.95,0,0,0,81.9112,59.2,0.11,3.98,45.038528,0.215416],["2024-04-28","Spring",69.66,0,0,0,88.4504,60,0.0449,3.96,46.864136,0.19567],["2024-04-29","Spring",68.85,0,0,0,85.5118,60.89,0.095,3.96,45.377082,0.216651],["2024-04-30","Spring",2.6,0,7.8827,0,87.0293,59.71,0.17,3.95,35.500697,0.174854],["2024-05-01","Spring",0.45,0,4.3113,0,81.5809,60.78,0.2447,3.94,34.680683,0.218093],["2024-05-02","Spring",0.61,0,37.3038,0,82,59.98,0.31,3.93,15.487238,0.092056],["2024-05-03","Spring",37.99,0,16.2423,0,79.1031,60.76,0.18,3.92,34.048047,0.174884],["2024-05-04","Spring",0.56,0,85.1809,50.6389,83,60.03,0.2962,3.91,-7.693668,-0.079014],["2024-05-05","Spring",16.21,0,42.3363,0.5761,64.4566,58.23,0.1,3.9,30.824451,0.092033],["2024-05-06","Spring",68.57,0,0,0,77.1185,59.91,0.09,3.89,45.841409,0.22043],["2024-05-07","Spring",12.91,0,27.4111,0,86.2012,59.83,0.1,3.88,29.991286,0.091555],["2024-05-08","Spring",10.71,0,3.3872,0,78.2256,60.94,0.1061,3.87,43.152121,0.212557],["2024-05-09","Spring",55.62,0,0,0,77.2499,61,0.1962,3.86,38.904927,0.232394],["2024-05-10","Spring",0.53,0,15.7896,0,79.6371,60.46,0.2927,3.85,24.473023,0.166956],["2024-05-11","Spring",0.45,0,30.0157,0,85.2984,59.49,0.25,3.85,18.433761,0.085858],["2024-05-12","Spring",1.05,0,17.9676,0,86.6613,59.96,0.2,3.84,26.300904,0.125053],["2024-05-13","Spring",0.58,0,47.5443,0,83.3465,59.3,0.2402,3.83,11.598227,0.022571],["2024-05-14","Spring",0.49,0,34.8519,0,78.0556,60.67,0.1269,3.81,26.548289,0.087665],["2024-05-15","Spring",0.43,0,100,31.2647,81,59.54,0.263,3.81,-13.415852,-0.153964],["2024-05-16","Spring",0.58,0,72.7336,0.7088,81.7088,60.06,0.3671,3.8,-6.97634,-0.052949],["2024-05-17","Spring",0.47,0,81.0139,0,81,59.31,0.1972,3.79,-0.164751,-0.100664],["2024-05-18","Spring",2.85,0,49.4105,0,79.2678,60.9,0.0873,3.79,22.062265,0.027662],["2024-05-19","Spring",57.29,0,6.2563,0,79.2311,59.95,0.1274,3.77,36.436023,0.173515],["2024-05-20","Spring",0.43,0,86.7754,0,77.4898,60.22,0.3202,3.76,-9.448692,-0.099089],["2024-05-21","Spring",49.39,0,10.7296,0,82.2992,60.03,0.27,3.77,24.365255,0.157672],["2024-05-22","Spring",0.49,0,67.4318,0,78,60.44,0.3856,3.76,-5.474771,-0.024423],["2024-05-23","Spring",0.5,0,94.5039,0.7886,80.5772,59.8,0.2,3.74,-7.091149,-0.151575],["2024-05-24","Spring",0.78,0,49.2053,0,76.7995,59.25,0.226,3.74,11.386793,0.019892],["2024-05-25","Spring",2.12,0,97.5335,0,77.8103,60.26,0.11,3.73,-1.522554,-0.156974],["2024-05-26","Spring",59.59,0,2.4626,5.746,81,59.54,0.15,3.72,33.805224,0.171594],["2024-05-27","Spring",0.57,0,0.3374,0,82.4939,59.12,0.2083,3.72,30.445367,0.173222],["2024-05-28","Spring",0.61,0,35.2399,3.6446,82.6831,59.78,0.2184,3.71,14.953446,0.052521],["2024-05-29","Spring",0.88,0,0,0,85.5548,60.37,0.15,3.7,33.563139,0.170261],["2024-05-30","Spring",1.13,0,36.8008,0,83.8615,60.33,0.08,3.69,22.763519,0.035979],["2024-05-31","Spring",0.74,0,59.7732,0,81,60.31,0.1587,3.69,9.007555,-0.033592],["2024-06-01","Summer",0.66,0,33.4776,0,80.8806,60.84,0.2776,3.69,9.993608,0.066045],["2024-06-02","Summer",0.18,0,91.9917,0,81.8898,60.84,0.2178,3.68,-11.588352,-0.154097],["2024-06-03","Summer",0.14,0,3.8988,100,80.8988,61.38,0.151,3.67,24.696242,0.184275],["2024-06-04","Summer",0.2,0,7.9244,0.1849,84.8151,61.42,0.1591,3.67,26.807462,0.141203],["2024-06-05","Summer",0.19,0,72.9307,0,85.8321,64.09,0.1508,3.67,1.504569,-0.07112],["2024-06-06","Summer",0.22,0,2.4542,0,86.6972,63.39,0.1392,3.66,30.914654,0.171642],["2024-06-07","Summer",0.24,0,57.9839,0,83,62.96,0.1593,3.66,7.141544,-0.020709],["2024-06-08","Summer",0.16,0,56.9217,0,81.9399,62.98,0.1988,3.65,5.152275,-0.012622],["2024-06-09","Summer",0.16,0,0.0527,9.5271,80.842,61.73,0.11,3.65,33.795989,0.179984],["2024-06-10","Summer",0.3,0,59.0433,10.1845,82.9089,63.16,0.12,3.65,8.514463,-0.024646],["2024-06-11","Summer",0.17,0,38.7754,0,85.9225,62.26,0.16,3.65,13.343097,0.031166],["2024-06-12","Summer",0.16,0,13.5479,0,86.8708,62.99,0.08,3.64,29.046396,0.119891],["2024-06-13","Summer",2.29,0,8.7647,0,82.9477,62.79,0.1,3.64,31.041054,0.148513],["2024-06-14","Summer",69.16,0,0,0,84.939,62.8,0.08,3.64,35.326251,0.172945],["2024-06-15","Summer",68.08,0,0,0,83.9109,66.58,0.0601,3.63,39.517808,0.21048],["2024-06-16","Summer",1.79,0,21.6805,0,80.0194,62.96,0.1001,3.63,26.446156,0.110795],["2024-06-17","Summer",19.2,0,98.8911,0,80.9951,63.5,0.2099,3.63,-13.185247,-0.159034],["2024-06-18","Summer",4.19,0,5.0011,0,79.9989,63.32,0.18,3.63,28.659785,0.179759],["2024-06-19","Summer",18.47,0,0,0,86.007,62.96,0.14,3.63,30.915524,0.173303],["2024-06-20","Summer",39.44,0,24.1575,0,87.9928,64.04,0.1,3.63,23.368115,0.088055],["2024-06-21","Summer",3.81,0,0,0,86.0209,65.12,0.1,3.63,35.104367,0.192093],["2024-06-22","Summer",69.57,0,0,0,75.04,70.34,0.2001,3.63,36.563809,0.283778],["2024-06-23","Summer",69.04,0,8.9209,35.6205,77.0158,69.62,0.12,3.63,34.640503,0.239541],["2024-06-24","Summer",61.13,0,0,0,63.0895,69.07,0.1,3.62,45.994796,0.299893],["2024-06-25","Summer",9.03,0,3.607,0,83.0196,68.72,0.1202,3.63,36.07731,0.225153],["2024-06-26","Summer",61.34,0,0,0,77.0209,67.27,0.14,3.63,37.390069,0.243568],["2024-06-27","Summer",57.41,0,0,0,83,67.28,0.12,3.63,36.534363,0.223985],["2024-06-28","Summer",69.65,0,1.9779,0,81.0664,65.83,0.17,3.63,32.094959,0.211638],["2024-06-29","Summer",1.72,0,0.4431,0,85.0665,67.28,0.12,3.64,35.91043,0.217753],["2024-06-30","Summer",1.04,0,2.9348,0,87,67.27,0.11,3.64,34.802539,0.202141],["2024-07-01","Summer",1.39,0,2.0418,0,84.0209,65.47,0.08,3.65,37.109256,0.196488],["2024-07-02","Summer",70.61,1,3.0196,0,87.0392,67.09,0.1402,3.65,32.982363,0.203525],["2024-07-03","Summer",0.97,0,20.1253,0,87,68.36,0.1402,3.66,27.027544,0.156131],["2024-07-04","Summer",0.97,0,18.7638,0,86,67.64,0.15,3.66,26.786846,0.157584],["2024-07-05","Summer",80.61,1,0,0,85.9868,68.9,0.16,3.66,35.038435,0.238554],["2024-07-06","Summer",0.78,0,8,0,86.0101,68.36,0.1201,3.66,33.794122,0.201684],["2024-07-07","Summer",63.88,0,1.0267,0,87.0067,68,0.2001,3.67,31.291736,0.227038],["2024-07-08","Summer",0.77,0,26.9283,0,88,67.1,0.24,3.67,16.74598,0.123981],["2024-07-09","Summer",0.53,0,0.0016,0,83.9968,68,0.3,3.69,27.008569,0.249736],["2024-07-10","Summer",0.89,0,2.9872,2.9809,85.9936,68.72,0.32,3.69,24.125578,0.241751],["2024-07-11","Summer",0.5,0,9.0697,0,85.9884,67.83,0.24,3.69,26.175252,0.20535],["2024-07-12","Summer",2.91,0,0.0346,8.296,84,68.54,0.3302,3.7,25.292962,0.259988],["2024-07-13","Summer",64.95,0,0,0,85.9298,67.67,0.1498,3.71,36.294992,0.234438],["2024-07-14","Summer",7.39,0,0,0,82.9102,68.56,0.24,3.71,32.268967,0.258219],["2024-07-15","Summer",0.64,0,83.2251,0,85.9262,68.01,0.17,3.72,0.370082,-0.059966],["2024-07-16","Summer",58.07,0,39.6394,0,82.0443,67.99,0.1304,3.73,23.017533,0.108514],["2024-07-17","Summer",1.75,0,2.9479,0,84.8436,67.85,0.16,3.74,35.830884,0.234713],["2024-07-18","Summer",70.44,1,0.1208,0,84.8188,68.58,0.1,3.74,41.435882,0.2485],["2024-07-19","Summer",15.43,0,0,0.6218,79.9309,70.38,0.14,3.75,42.296075,0.286042],["2024-07-20","Summer",2.23,0,0,30.1235,77.6091,70.05,0.15,3.75,40.554857,0.295731],["2024-07-21","Summer",82.56,1,0.0877,100,82.8246,69.13,0.18,3.76,32.344622,0.286106],["2024-07-22","Summer",58.86,0,0.9024,7.5118,87.8047,70.74,0.149,3.78,39.305814,0.269065],["2024-07-23","Summer",81.62,1,0,0.2159,81.6761,70.8,0.1911,3.79,39.949828,0.294852],["2024-07-24","Summer",71.68,1,0,0,78.6439,72.41,0.2388,3.79,39.205983,0.32305],["2024-07-25","Summer",80.47,1,0,0,75.6104,73.63,0.2287,3.8,42.164782,0.345527],["2024-07-26","Summer",35.92,0,0.8586,0,82.5758,69.75,0.3772,3.81,27.164704,0.293733],["2024-07-27","Summer",0.66,0,5.1533,0,83,68.03,0.1485,3.82,38.855326,0.247166],["2024-07-28","Summer",31.52,0,0,0,82.8344,67.55,0.08,3.82,45.122295,0.257248],["2024-07-29","Summer",75.74,1,0,0,81.1085,67.56,0.0982,3.84,45.185141,0.267192],["2024-07-30","Summer",75.92,1,0,0,83.2346,67.31,0.1,3.84,44.1202,0.258308],["2024-07-31","Summer",75.66,1,0,0,83.3857,67.57,0.1059,3.86,44.493623,0.264256],["2024-08-01","Summer",62.38,0,0.2185,3.9338,84,68.8,0.19,3.86,39.495561,0.279731],["2024-08-02","Summer",71.78,1,0,0,70.8366,72.25,0.14,3.87,50.641158,0.352992],["2024-08-03","Summer",1.79,0,0,0,82.7642,69.66,0.11,3.88,46.640124,0.290555],["2024-08-04","Summer",54.82,0,0,79.3031,83.476,70.75,0.1526,3.89,40.25023,0.317388],["2024-08-05","Summer",74.01,1,0,0.7229,77.7229,71.03,0.2072,3.9,43.813783,0.329252],["2024-08-06","Summer",75.42,1,10.3895,18.7538,86.2926,69.44,0.11,3.91,40.653698,0.248389],["2024-08-07","Summer",71.35,1,0,2.0747,83.7662,69.77,0.17,3.92,43.61429,0.299582],["2024-08-08","Summer",65.18,0,0,0,88.0263,69.13,0.1968,3.93,40.310548,0.283216],["2024-08-09","Summer",1.24,0,0,0,84.318,68.9,0.2066,3.94,41.13953,0.294663],["2024-08-10","Summer",80.99,1,0,38.0732,78.9268,71.79,0.22,3.94,42.219386,0.347315],["2024-08-11","Summer",81.59,1,0,100,79.2505,71.92,0.26,3.95,36.399681,0.362606],["2024-08-12","Summer",16.28,0,0.7842,0,81.3921,72.39,0.11,3.97,51.588665,0.33436],["2024-08-13","Summer",63.28,0,1.6387,0,86.1806,71.82,0.07,3.97,51.646413,0.308411],["2024-08-14","Summer",68.72,0,0,0,77.8551,71.06,0.09,3.98,53.76566,0.335338],["2024-08-15","Summer",65.66,0,0,0,84.1086,71.2,0.0955,3.99,51.584577,0.319595],["2024-08-16","Summer",22.49,0,22.1437,1.5359,84,69.88,0.1754,4,36.3584,0.233871],["2024-08-17","Summer",8.43,0,0,0,82.5173,67.81,0.1152,4.01,48.938725,0.295632],["2024-08-18","Summer",4.05,0,0,0,85.4952,70.07,0.08,4.02,52.13702,0.30832],["2024-08-19","Summer",69.35,0,0,0,83.4378,71.97,0.06,4.03,55.890979,0.333857],["2024-08-20","Summer",67.86,0,0,0,75.2996,72.35,0.0646,4.03,58.797192,0.362907],["2024-08-21","Summer",72.68,1,0,0,83.1193,71.14,0.1056,4.05,53.063409,0.332946],["2024-08-22","Summer",0.86,0,39.5139,0,85,69.18,0.09,4.05,35.201444,0.164002],["2024-08-23","Summer",2.53,0,13.6107,0,80.4006,69.04,0.084,4.06,48.384099,0.271704],["2024-08-24","Summer",62.91,0,25.2514,0,84,67.68,0.1762,4.06,35.236516,0.210928],["2024-08-25","Summer",75.71,1,0,0,75.8,71.41,0.0864,4.08,58.024015,0.361985],["2024-08-26","Summer",69.54,0,1.6972,0,85.6789,70.7,0.0634,4.08,54.708673,0.317053],["2024-08-27","Summer",1.55,0,21.4505,0,87.3187,68.48,0.1032,4.09,41.847414,0.222927],["2024-08-28","Summer",2.79,0,15.7465,0,83.2978,67.89,0.093,4.09,45.906864,0.24941],["2024-08-29","Summer",6.47,0,16.1698,0,81.7233,67.05,0.12,4.1,44.227716,0.247794],["2024-08-30","Summer",29.63,0,6.7225,0,81.511,67.64,0.2126,4.11,43.111194,0.295954],["2024-08-31","Summer",1.95,0,0,0,84.2341,69.76,0.1347,4.11,51.574624,0.327976],["2024-09-01","Fall",75.24,1,3.5747,0,86,68.5,0.18,4.12,46.019679,0.35476],["2024-09-02","Fall",60.63,0,0.382,0,86,70.27,0.1319,4.13,52.092289,0.382492],["2024-09-03","Fall",73.29,1,0,0,79.0155,72.53,0.1,4.13,58.502743,0.425633],["2024-09-04","Fall",73.33,1,0,0,71.8526,75.51,0.08,4.14,64.90208,0.477559],["2024-09-05","Fall",81.3,1,0.1254,0,56.1254,80.53,0.1113,4.15,72.572441,0.578814],["2024-09-06","Fall",89.64,1,0,0,62.8966,77.78,0.4155,4.15,48.626223,0.5504],["2024-09-07","Fall",78.21,1,3.0298,0,51.8119,83.79,0.27,4.15,65.176988,0.623776],["2024-09-08","Fall",79.5,1,0,0,68.7053,78.14,0.2106,4.16,60.258199,0.524989],["2024-09-09","Fall",79.7,1,0,0,51.9634,80.61,0.11,4.17,74.860795,0.596127],["2024-09-10","Fall",33.93,0,0,0,80.0712,72.31,0.18,4.17,54.044316,0.432117],["2024-09-11","Fall",6.16,0,1.123,0,76.9918,66.74,0.0902,4.18,56.524849,0.378492],["2024-09-12","Fall",2,0,25.7982,0,78.9693,66.95,0.11,4.18,44.267183,0.286498],["2024-09-13","Fall",59.94,0,2.8403,0,76.8935,67.66,0.1495,4.18,52.726057,0.385395],["2024-09-14","Fall",10.68,0,1,0,72.8484,68.59,0.263,4.18,48.385919,0.420888],["2024-09-15","Fall",12.31,0,98,0,76,67.46,0.238,4.19,7.282146,0.049478],["2024-09-16","Fall",48.79,0,21.3,0,69.5158,65.27,0.0888,4.19,49.949125,0.315581],["2024-09-17","Fall",49.74,0,19.132,0,72.2815,66.46,0.13,4.19,48.131472,0.329256],["2024-09-18","Fall",3.53,0,64.4873,0,73.6673,66.95,0.13,4.19,28.825573,0.165919],["2024-09-19","Fall",22.09,0,40.0949,0,72.811,66.99,0.14,4.2,39.139329,0.259447],["2024-09-20","Fall",74.55,1,5.7303,0,83.3652,65.02,0.2079,4.2,44.054546,0.336039],["2024-09-21","Fall",9.22,0,1,0,85.2973,65.07,0.1477,4.2,49.25925,0.343906],["2024-09-22","Fall",1.78,0,2.0273,17.8636,87.4864,66.34,0.1074,4.21,50.867924,0.348358],["2024-09-23","Fall",2.31,0,1.4413,0,88.8825,67.17,0.1772,4.2,47.489436,0.353996],["2024-09-24","Fall",2.14,0,20.9811,0,89.0943,66.29,0.124,4.2,41.894048,0.270647],["2024-09-25","Fall",3.54,0,5.0539,0,87.027,64.58,0.11,4.2,48.970194,0.316698],["2024-09-26","Fall",40.5,0,7.839,0,88.613,65.49,0.0835,4.21,49.920547,0.310902],["2024-09-27","Fall",57.62,0,0,0,86.5236,64.73,0.07,4.2,53.969565,0.335542],["2024-09-28","Fall",16.29,0,0,0,83.0432,64.93,0.08,4.2,54.725692,0.348839],["2024-09-29","Fall",2.47,0,0,0,89.9323,65.39,0.04,4.21,55.469517,0.331374],["2024-09-30","Fall",76.35,1,0,0,90.1287,66.98,0.1556,4.21,49.191942,0.35379],["2024-10-01","Fall",72.44,1,0,0,84.2542,68.82,0.1954,4.2,49.837629,0.390916],["2024-10-02","Fall",45.4,0,0,0,83.041,69.25,0.1852,4.2,51.249552,0.398241],["2024-10-03","Fall",0.85,0,56.5039,0,89.9974,67.01,0.18,4.2,23.502216,0.150115],["2024-10-04","Fall",0.81,0,82,0,91.4771,65.76,0.21,4.2,9.324144,0.042947],["2024-10-05","Fall",1.65,0,0,0,89.4555,68.13,0.21,4.19,46.213194,0.367289],["2024-10-06","Fall",1.97,0,0,0,87,67.18,0.2587,4.19,43.252214,0.368482],["2024-10-07","Fall",3.91,0,0,42.7222,85.6517,68.35,0.14,4.19,49.785873,0.384188],["2024-10-08","Fall",65.16,0,0,0,87.5673,66.5,0.13,4.18,50.478364,0.35016],["2024-10-09","Fall",1.1,0,0.6291,0,88.8546,65.19,0.15,4.18,47.484649,0.33229],["2024-10-10","Fall",68.49,0,0,0,81.4007,67.08,0.09,4.18,55.690677,0.372357],["2024-10-11","Fall",1.29,0,0.6704,24.7713,84.0112,66.56,0.13,4.17,49.79939,0.361921],["2024-10-12","Fall",18.57,0,0,0,90.2369,64.84,0.1031,4.17,49.693001,0.322172],["2024-10-13","Fall",67.86,0,0,0,89.1561,64.81,0.08,4.16,51.23141,0.321983],["2024-10-14","Fall",2.38,0,20.1928,0,88.5381,65.11,0.09,4.16,42.497268,0.254471],["2024-10-15","Fall",2.38,0,22.4986,0,82.2493,64.76,0.21,4.16,35.822141,0.269595],["2024-10-16","Fall",1.52,0,28.393,18.1753,85.4595,63.6,0.25,4.15,27.397404,0.230913],["2024-10-17","Fall",72.58,1,19.84,35.7374,90.4209,64.5,0.11,4.15,37.892483,0.24981],["2024-10-18","Fall",67.07,0,0,15.6296,70,65.6,0.09,4.14,56.545879,0.38856],["2024-10-19","Fall",70.29,1,0,0,46.7571,68.32,0.06,4.13,69.434533,0.480531],["2024-10-20","Fall",67.39,0,0,0,52.2316,69.4,0.06,4.13,68.28785,0.474368],["2024-10-21","Fall",75.8,1,0,96.2713,57.1356,69.06,0.09,4.12,58.558332,0.473042],["2024-10-22","Fall",67.15,0,0,0,79.8824,67.32,0.0712,4.11,55.498798,0.366211],["2024-10-23","Fall",63.5,0,0,0,77.8003,68.34,0.051,4.1,58.005761,0.379705],["2024-10-24","Fall",66.25,0,0,2.3295,89.2471,66.71,0.0608,4.1,51.91494,0.32944],["2024-10-25","Fall",46.88,0,0,10.5435,89.3261,65.36,0.1007,4.1,47.842665,0.319817],["2024-10-26","Fall",35.93,0,0,100,85.3384,66.49,0.08,4.09,46.03762,0.355857],["2024-10-27","Fall",1.93,0,4.9046,98.9682,92.0636,66.37,0.1803,4.08,34.792836,0.32071],["2024-10-28","Fall",65.03,0,19.8288,0,71.0623,63.12,0.07,4.07,45.959309,0.273094],["2024-10-29","Fall",63.27,0,0,0,75.995,61.52,0.1,4.06,49.145507,0.313974],["2024-10-30","Fall",67.78,0,0,0,87.8252,62.46,0.07,4.06,47.541548,0.285032],["2024-10-31","Fall",73.53,1,0,0,82.9067,61.92,0.0503,4.06,50.162044,0.293619],["2024-11-01","Fall",63.9,0,0,0,84.6782,61.58,0.0995,4.05,45.810105,0.286139],["2024-11-02","Fall",0.66,0,42.7303,0,80.5768,62.11,0.1494,4.03,25.807888,0.149295],["2024-11-03","Fall",71.52,1,0,0,63.4033,63.12,0.09,4.03,54.593225,0.362699],["2024-11-04","Fall",69.18,0,0,0,64.4984,64.55,0.0691,4.02,56.31999,0.370483],["2024-11-05","Fall",74.08,1,0,44.627,70.373,63.36,0.07,4.01,50.408493,0.346812],["2024-11-06","Fall",76.61,1,0,52.981,9.7707,69.71,0.0811,4,75.402073,0.596115],["2024-11-07","Fall",67.82,0,0,0,36.9645,65.98,0.07,4,66.591338,0.465794],["2024-11-08","Fall",67.49,0,0,0,45.7701,63.8,0.04,3.99,63.406431,0.413507],["2024-11-09","Fall",66.69,0,0,0,47.5467,64.5,0.05,3.98,62.359913,0.413954],["2024-11-10","Fall",64.09,0,0,9.8121,79.9395,64.21,0.08,3.98,48.063041,0.315229],["2024-11-11","Fall",67.26,0,0,0,78.5199,61.32,0.07,3.97,47.281938,0.286877],["2024-11-12","Fall",71.14,1,0,1.1025,68.6113,61.56,0.06,3.96,51.285105,0.317528],["2024-11-13","Fall",68.4,0,0,0,53.3188,64.63,0.03,3.95,60.764876,0.391119],["2024-11-14","Fall",77.89,1,0,75.4999,83.7308,61.53,0.048,3.94,41.769572,0.279698],["2024-11-15","Fall",42.86,0,18.1504,0,62.1504,56.93,0.05,3.93,42.218143,0.219973],["2024-11-16","Fall",72.09,1,0,0,63.3369,57.8,0.08,3.93,48.20543,0.292455],["2024-11-17","Fall",68.51,0,0,0,73.333,58.44,0.05,3.92,46.732467,0.264517],["2024-11-18","Fall",59.96,0,8.3943,0,82.3419,58.93,0.09,3.91,37.460151,0.212152],["2024-11-19","Fall",71.31,1,0,0.2441,73.2914,58.72,0.09,3.9,43.774152,0.266536],["2024-11-20","Fall",69.12,0,0,0,55.7328,61.84,0.05,3.89,54.688878,0.347023],["2024-11-21","Fall",73.98,1,0,0,51.6865,61.27,0.05,3.89,55.706407,0.353804],["2024-11-22","Fall",70.21,1,0,0,79.8463,59.77,0.07,3.88,42.908211,0.252036],["2024-11-23","Fall",42.53,0,70.7224,6.9695,80.3194,59.68,0.1,3.87,10.13683,-0.004566],["2024-11-24","Fall",1.18,0,0,100,84.6359,58.44,0.07,3.87,34.182088,0.240035],["2024-11-25","Fall",73.74,1,0,0,56.8917,64.77,0.03,3.86,56.860723,0.366063],["2024-11-26","Fall",1.27,0,0,100,74.3495,61.69,0.14,3.86,35.530688,0.306483],["2024-11-27","Fall",0.48,0,63.2023,0,90.4319,61.88,0.0743,3.84,12.497267,0.005381],["2024-11-28","Fall",55.32,0,0,47.948,63.2868,63.5,0.07,3.84,47.707169,0.341375],["2024-11-29","Fall",76.33,1,0,25.1423,35.156,65.97,0.0729,3.83,60.455717,0.44667],["2024-11-30","Fall",42.88,0,0,38.3024,43.7093,64.03,0.08,3.83,54.720278,0.403938],["2024-12-01","Winter",65.68,0,0,0,67.7513,63.1,0.06,3.82,62.014283,0.400111],["2024-12-02","Winter",66.77,0,0,0,63.1223,62.17,0.04,3.81,63.953529,0.402229],["2024-12-03","Winter",49.03,0,28.3397,0,88.9017,60.12,0.0971,3.81,37.529999,0.203912],["2024-12-04","Winter",70.87,1,1.1696,0,80.7076,59.11,0.13,3.8,48.782413,0.317693],["2024-12-05","Winter",51.32,0,0,0,81.21,59.28,0.1471,3.8,48.124837,0.323074],["2024-12-06","Winter",69.6,0,0,0,55.5803,62.46,0.0971,3.8,62.907127,0.430106],["2024-12-07","Winter",65,0,0,0,32.8468,68.16,0.0571,3.79,77.612096,0.55209],["2024-12-08","Winter",1.35,0,72.7006,0.8578,89.2829,57.3,0.1143,3.79,14.747206,0.01232],["2024-12-09","Winter",72.58,1,0,0,70.7356,58.71,0.09,3.79,54.802338,0.344316],["2024-12-10","Winter",65.11,0,0,8,5.7203,68.96,0.0372,3.78,88.436596,0.641663],["2024-12-11","Winter",46.36,0,0,100,42.9307,60.92,0.0872,3.78,60.587881,0.467129],["2024-12-12","Winter",0.92,0,76.0108,0,77.0138,58.7,0.1,3.78,19.459121,0.049117],["2024-12-13","Winter",78.44,1,0,95.3336,74.3336,58.22,0.11,3.77,45.812089,0.342926],["2024-12-14","Winter",69.06,0,0,13.8505,75.648,59.12,0.0848,3.77,52.287933,0.331931],["2024-12-15","Winter",70.33,1,0,0,80.4667,58.11,0.0974,3.77,49.783022,0.305506],["2024-12-16","Winter",73.17,1,0,0.7507,74.0055,59.85,0.0675,3.77,55.287361,0.340859],["2024-12-17","Winter",67.81,0,0,44.6857,76.3903,59.15,0.1,3.77,49.309948,0.336301],["2024-12-18","Winter",67.61,0,0.2355,0,49.2936,65.96,0.0776,3.77,68.039683,0.476784],["2024-12-19","Winter",66.92,0,31.3404,15.6702,73.6702,58.54,0.1477,3.76,34.869758,0.221603],["2024-12-20","Winter",1.38,0,0,81.9707,83.5603,59.11,0.1278,3.76,42.505152,0.320525],["2024-12-21","Winter",35.71,0,7.7087,0,80.3657,58.26,0.0779,3.76,47.622253,0.276535],["2024-12-22","Winter",54.9,0,0,84.8491,86.9871,59.73,0.162,3.76,39.385304,0.318725],["2024-12-23","Winter",54.57,0,4.6733,93.5868,86.42,59.67,0.2823,3.77,29.662094,0.313818],["2024-12-24","Winter",63.46,0,20.0011,0,88.7142,58.99,0.0755,3.77,40.441216,0.215221],["2024-12-25","Winter",26.77,0,0,85.1258,65.3054,58.44,0.0817,3.76,51.305805,0.367572],["2024-12-26","Winter",56.14,0,0,96.4898,72.5511,58.87,0.08,3.77,48.798768,0.353155],["2024-12-27","Winter",1.23,0,100,22.8953,82.7625,59.44,0.1469,3.77,3.197997,-0.042692],["2024-12-28","Winter",78.79,1,0.5656,33.0292,83.7172,58.53,0.2958,3.77,34.102093,0.31599],["2024-12-29","Winter",2.65,0,19.1696,0,87.0903,55.71,0.2961,3.77,24.761577,0.204698],["2024-12-30","Winter",3.46,0,2.7636,0,81.6454,57.38,0.1276,3.78,46.011489,0.28833],["2024-12-31","Winter",22.24,0,1.1061,100,86.7266,54.36,0.1958,3.78,32.531707,0.270637],["2025-01-01","Winter",69.43,0,0.2034,0,77.4914,57.58,0.198,3.78,44.220796,0.316759],["2025-01-02","Winter",49.53,0,0,21.9094,59.8396,61.53,0.1773,3.78,53.683188,0.413288],["2025-01-03","Winter",70.08,1,0.0765,74.1428,83.6939,57.01,0.1115,3.79,43.231816,0.301705],["2025-01-04","Winter",86.81,1,0,98.2849,76.4918,56.45,0.1794,3.8,39.995061,0.328811],["2025-01-05","Winter",66.82,0,0,33.2513,49.3969,63.24,0.07,3.8,65.547156,0.460912],["2025-01-06","Winter",74.15,1,0,96.3252,62.8163,60.53,0.05,3.79,56.071107,0.400923],["2025-01-07","Winter",72.9,1,0,0.2991,48,63.72,0.08,3.8,67.648745,0.464792],["2025-01-08","Winter",71.85,1,0,4.0271,25.9367,66.23,0.08,3.81,77.531367,0.559724],["2025-01-09","Winter",72.6,1,0,0,41.9795,60.61,0.0901,3.81,67.13016,0.454842],["2025-01-10","Winter",70.7,1,0,0,54.0585,60.59,0.0602,3.82,65.008423,0.417355],["2025-01-11","Winter",79.41,1,0,0,71.2382,57.86,0.0997,3.83,54.569047,0.341805],["2025-01-12","Winter",70.81,1,0,0,37.5361,59.43,0.0305,3.83,72.249911,0.456415],["2025-01-13","Winter",69.11,0,0,0,26.3003,61.44,0.06,3.84,76.205836,0.514418],["2025-01-14","Winter",70.37,1,0,0,18.5283,60.91,0.0408,3.85,80.120067,0.53353],["2025-01-15","Winter",70.62,1,0,0,22.1875,63.36,0.0509,3.85,80.014396,0.547181],["2025-01-16","Winter",69.94,0,0,0.109,71.3082,56.62,0.09,3.86,55.135822,0.333922],["2025-01-17","Winter",68.87,0,1,0,72.9951,55.06,0.0712,3.86,54.140664,0.308474],["2025-01-18","Winter",75.18,1,0,0,71.6993,55.2,0.1114,3.87,52.856745,0.321659],["2025-01-19","Winter",47.18,0,23.7094,0,75.6216,54.93,0.2347,3.88,33.623278,0.23073],["2025-01-20","Winter",54.18,0,0,79.6057,50.5272,62.33,0.0883,3.89,63.36571,0.473163],["2025-01-21","Winter",17.98,0,0,100,4.8133,65.01,0.07,3.89,81.758397,0.642419],["2025-01-22","Winter",61.82,0,0,100,38.7853,66.59,0.138,3.9,66.737241,0.559744],["2025-01-23","Winter",59.23,0,0,0,5,69.61,0.0478,3.9,92.602943,0.670184],["2025-01-24","Winter",84.45,1,0,74.9151,24.4042,61.83,0.3023,3.92,59.800197,0.566223],["2025-01-26","Winter",2.83,0,30.7201,0,65.2516,55.86,0.1553,3.92,41.373047,0.248276],["2025-01-27","Winter",72.43,1,0,0,68.5342,53.51,0.1272,3.94,53.822336,0.327654],["2025-01-28","Winter",81.92,1,5,13.3488,84.1897,54.85,0.183,3.94,42.776052,0.280597],["2025-01-29","Winter",79.69,1,1.3133,6.0123,78.5061,54.9,0.15,3.96,49.55315,0.31201],["2025-01-30","Winter",64.57,0,28.051,0,73.3036,55.23,0.1467,3.96,40.908095,0.233293],["2025-01-31","Winter",74.34,1,0,99.6551,78.0693,55.49,0.2369,3.96,39.795205,0.345811],["2025-02-01","Winter",71.13,1,0,49.8702,77.8851,60.19,0.1136,3.98,54.756831,0.379753],["2025-02-02","Winter",73.12,1,13.2473,34.7105,78.7636,62.03,0.1138,3.98,51.08777,0.344802],["2025-02-03","Winter",0.72,0,4,0,81.3123,58.12,0.16,3.99,50.45581,0.330253],["2025-02-04","Winter",70.66,1,1,0,82.0765,56.47,0.0559,4,57.174207,0.317515],["2025-02-05","Winter",1.35,0,0,0,77.2321,59.99,0.1,4.01,59.470258,0.375368],["2025-02-06","Winter",1.59,0,100,1.7548,95.5613,58.74,0.1488,4.01,6.446801,-0.051363],["2025-02-07","Winter",0.58,0,100,62.0917,85,56.97,0.1536,4.02,5.440185,-0.023873],["2025-02-08","Winter",26.45,0,0,100,80.3475,56.69,0.15,4.03,47.556898,0.357267],["2025-02-09","Winter",81.85,1,0,100,71.363,59.03,0.1948,4.04,49.968705,0.412495],["2025-02-10","Winter",0.83,0,7,0,65.4999,55.13,0.14,4.04,55.383342,0.345659],["2025-02-11","Winter",43.1,0,30.3358,81.4849,65.4849,54.86,0.0852,4.05,44.477562,0.271195],["2025-02-12","Winter",0.79,0,100,88.8673,88.4699,54.51,0.0994,4.06,5.495987,-0.050752],["2025-02-13","Winter",0.45,0,100,96.8155,96,57.36,0.2764,4.07,-6.536392,-0.031359],["2025-02-14","Winter",70.23,1,15.6405,29.6385,85.9195,55.77,0.06,4.08,49.554068,0.265109],["2025-02-15","Winter",68.47,0,0,17.8051,80.2987,57.17,0.12,4.08,56.065049,0.354419],["2025-02-16","Winter",26,0,0,100,71.768,60.25,0.1459,4.09,55.394273,0.428807],["2025-02-17","Winter",24.87,0,12.2078,72.2149,88.8313,56.8,0.1321,4.1,44.290118,0.294114],["2025-02-18","Winter",80.1,1,0,7.4205,78.5654,57.84,0.16,4.11,56.1346,0.372273],["2025-02-19","Winter",70.37,1,0,0,78.8584,60.84,0.1253,4.11,60.943275,0.397569],["2025-02-20","Winter",77.57,1,0,0,69.4112,60.2,0.1065,4.12,65.343465,0.420697],["2025-02-21","Winter",72.77,1,2.3552,0,89.2895,60.21,0.1066,4.12,57.236955,0.351301],["2025-02-22","Winter",73.46,1,0,94.7526,68.4794,62.32,0.0968,4.13,62.799206,0.462302],["2025-02-23","Winter",68.64,0,0,0,58.5816,64.45,0.0469,4.13,76.556149,0.493999],["2025-02-24","Winter",1.9,0,0,0,74.6248,62.09,0.077,4.14,67.403196,0.424977],["2025-02-25","Winter",68.95,0,0,0,72.7532,62.67,0.0972,4.14,67.216853,0.437738],["2025-02-26","Winter",73.25,1,0,0,55.8445,65.94,0.12,4.15,74.586163,0.525225],["2025-02-27","Winter",34.24,0,0,22.3243,47.9063,71.13,0.05,4.15,84.557259,0.600417],["2025-02-28","Winter",54.04,0,0.7271,0,76.5458,59.48,0.12,4.16,62.288138,0.39678],["2025-03-01","Spring",26.28,0,25.5471,52.7193,80.3131,56.59,0.2523,4.16,26.157102,0.151159],["2025-03-02","Spring",64.84,0,3.9216,0,70.2746,56.07,0.05,4.17,54.781118,0.234743],["2025-03-03","Spring",60.67,0,13.4296,0,65.7852,55.84,0.08,4.17,50.266508,0.213719],["2025-03-04","Spring",60.3,0,0,100,73.4853,56.85,0.08,4.17,48.251094,0.266222],["2025-03-05","Spring",0.46,0,100,47.9913,84.4711,56,0.1541,4.18,-0.092271,-0.140131],["2025-03-06","Spring",0.59,0,90.0359,0,91.0398,51.02,0.1265,4.18,2.512318,-0.183764],["2025-03-07","Spring",71.32,1,0,0,72.5924,52.85,0.09,4.18,50.920229,0.214217],["2025-03-08","Spring",72.89,1,0,0,79.0725,55.95,0.0986,4.19,50.692911,0.227229],["2025-03-09","Spring",68.03,0,0,0,83.6251,55.6,0.0788,4.18,49.765299,0.206832],["2025-03-10","Spring",0.71,0,0,100,81.8769,55.94,0.15,4.2,40.981535,0.240985],["2025-03-11","Spring",2.71,0,86.7034,9.3754,92.1995,55.94,0.092,4.2,9.507449,-0.123672],["2025-03-12","Spring",2.31,0,10.536,0,93.6511,55.85,0.0691,4.19,42.835697,0.141557],["2025-03-13","Spring",50.65,0,11.4017,8.3269,67.7756,52.34,0.0693,4.19,48.587473,0.184562],["2025-03-14","Spring",0.58,0,54.0579,80.6955,95,55.94,0.1812,4.2,12.523882,0.003857],["2025-03-15","Spring",67.44,0,0,0,81.7496,53.66,0.1195,4.19,46.666373,0.197681],["2025-03-16","Spring",55.25,0,0,97.1134,91.7353,54.42,0.1596,4.2,35.854323,0.195778],["2025-03-17","Spring",0.82,0,33.7407,0,90.9744,56.85,0.1418,4.2,30.376214,0.082043],["2025-03-18","Spring",68.22,0,0,0,77.8657,54.88,0.09,4.19,50.86755,0.219803],["2025-03-19","Spring",66.38,0,0,0,47.9948,62.24,0.09,4.19,67.119715,0.384348],["2025-03-20","Spring",69.42,0,0,0.0215,78.0323,55.75,0.11,4.19,50.182793,0.229172],["2025-03-21","Spring",68.08,0,0,0,88.0228,58.08,0.0902,4.19,49.632238,0.220236],["2025-03-23","Spring",81.34,1,0,0,90.0936,58.08,0.1409,4.19,45.648073,0.217155],["2025-03-24","Spring",61.52,0,0,0,88.0587,60.57,0.1206,4.19,49.554005,0.246704],["2025-03-25","Spring",0.47,0,55.4458,0.2119,90.1413,56.8,0.2614,4.19,13.479887,0.011542],["2025-03-26","Spring",0.4,0,56.7524,0,82.2476,56.62,0.15,4.18,22.45916,0.020426],["2025-03-27","Spring",1.06,0,100,1.4721,87.9056,57.79,0.1228,4.18,4.690735,-0.143105],["2025-03-28","Spring",0.38,0,38.3624,100,90.8937,56.84,0.1521,4.18,21.467617,0.080218],["2025-03-29","Spring",0.7,0,90.4484,18.3463,81.4725,57.48,0.2724,4.17,-0.05871,-0.081271],["2025-03-30","Spring",1.27,0,100,56.7797,72.13,59,0.2413,4.18,0.499255,-0.065546],["2025-03-31","Spring",1.2,0,100,84.9849,94.7164,58.46,0.21,4.17,-7.900628,-0.138987],["2025-04-01","Spring",9.45,0,25.3072,90.3824,76,54.96,0.1185,4.17,33.296105,0.148984],["2025-04-02","Spring",10.61,0,20.3308,0,69.8271,55.22,0.11,4.16,43.211914,0.170468],["2025-04-03","Spring",46.55,0,3.291,10.6959,78.709,54.1,0.1782,4.16,41.408818,0.199843],["2025-04-04","Spring",68.44,0,0,0,85.5672,56.86,0.1681,4.15,43.388395,0.213804],["2025-04-05","Spring",67.54,0,0,0,51.6027,62.67,0.09,4.15,64.940076,0.370658],["2025-04-06","Spring",70.37,1,0,0,60.2127,62.33,0.08,4.14,61.94016,0.338526],["2025-04-07","Spring",75.09,1,0,0,85.3475,58.08,0.16,4.14,44.603418,0.224309],["2025-04-08","Spring",70.84,1,0.7636,0,92.7093,59.55,0.15,4.13,43.095325,0.211167],["2025-04-09","Spring",71.78,1,27.2483,0,85.4966,60.53,0.165,4.13,34.255714,0.148225],["2025-04-10","Spring",68.29,0,2.2194,0,85.7398,61.33,0.1626,4.12,45.210701,0.244027],["2025-04-11","Spring",65.06,0,20.1906,19.5913,81.0884,60.98,0.2527,4.11,31.814307,0.197268],["2025-04-12","Spring",0.75,0,25.5444,0,87.284,58.9,0.2543,4.1,26.471332,0.133232],["2025-04-13","Spring",66.77,0,0,54.9106,80.1839,58.19,0.203,4.1,39.435951,0.246775],["2025-04-14","Spring",38.86,0,0,0,79.6159,57.39,0.17,4.09,43.981625,0.227194],["2025-04-15","Spring",30.15,0,0,0,72.2797,57.03,0.15,4.08,47.308972,0.243113],["2025-04-16","Spring",0.64,0,29.3529,0,64.6639,60.26,0.1733,4.08,38.570775,0.193858],["2025-04-17","Spring",11.77,0,3,47.7976,70.6879,59.47,0.1569,4.07,44.982998,0.268441],["2025-04-18","Spring",1.24,0,69.0258,0,68.7121,57.37,0.1964,4.06,16.071007,0.007416],["2025-04-19","Spring",13.06,0,10.1103,0,87,59.34,0.1,4.05,41.807532,0.175974],["2025-04-20","Spring",7.58,0,1.1406,96.5781,89.1406,59.09,0.1238,4.04,37.299657,0.215995],["2025-04-21","Spring",1.68,0,9.4927,0,83.5694,57.71,0.15,4.03,38.252495,0.172304],["2025-04-22","Spring",1.22,0,18.9776,0,74.2135,58.49,0.17,4.03,36.902185,0.175784],["2025-04-23","Spring",0.79,0,65.8333,0,75.5833,58.02,0.3,4.02,7.607357,0.004047],["2025-04-24","Spring",6.51,0,30.8418,78.4388,71.2866,58.49,0.2743,4.01,21.157124,0.15868],["2025-04-25","Spring",45.71,0,29.1446,0,67.4411,56.94,0.0744,4,39.069041,0.13327],["2025-04-26","Spring",7.89,0,33.9477,0,62.2665,57.4,0.1,4,37.593951,0.137924],["2025-04-27","Spring",38.88,0,40.0857,0,73.9311,57.75,0.1447,3.98,27.621262,0.082837],["2025-04-28","Spring",11,0,14.9216,0,78.4778,58.3,0.1648,3.98,35.759147,0.166491],["2025-04-29","Spring",0.83,0,60.0935,0,86.4901,59,0.17,3.96,13.38232,-0.017497],["2025-04-30","Spring",1.12,0,7.9621,0,81.0047,58.46,0.205,3.96,34.738538,0.184606],["2025-05-01","Spring",1.13,0,14.3681,0,76.0293,59.17,0.1,3.95,40.772526,0.175419],["2025-05-02","Spring",0.6,0,100,0,82,59.36,0.3205,3.94,-11.868935,-0.138371],["2025-05-03","Spring",0.51,0,100,1.0785,83.3823,59.36,0.3754,3.93,-16.246335,-0.140675],["2025-05-04","Spring",0.85,0,100,68.9277,84.1031,56.92,0.3945,3.92,-23.748388,-0.155662],["2025-05-05","Spring",5.27,0,40.3297,11.4683,82.2553,58.52,0.2356,3.91,16.513992,0.059695],["2025-05-06","Spring",1.03,0,51.8151,0,87.1522,58.69,0.2358,3.9,10.373713,0.001149],["2025-05-07","Spring",0.94,0,10.0582,0,87.7651,60.02,0.2059,3.89,30.430228,0.159749],["2025-05-08","Spring",28.56,0,0,0,88.2012,61.95,0.146,3.88,39.525533,0.208427],["2025-05-09","Spring",70.74,1,0,0,79.4512,65.4,0.16,3.87,44.061474,0.268573],["2025-05-10","Spring",78.81,1,0,57.2476,65.8747,71.62,0.14,3.86,51.333005,0.378892],["2025-05-11","Spring",30.24,0,8.1773,18.1608,87.9113,62.57,0.1864,3.85,32.100309,0.186426],["2025-05-12","Spring",1.51,0,43.555,57.9267,74,61.52,0.173,3.85,19.914764,0.097008],["2025-05-13","Spring",1.54,0,84.7569,0,66.3225,59.72,0.09,3.84,12.202521,-0.063239],["2025-05-14","Spring",70.23,1,15.485,99.3267,88.0396,60.13,0.13,3.83,25.497691,0.142738],["2025-05-15","Spring",0.95,0,34.3891,0,83.6852,60.37,0.14,3.81,23.668105,0.06998],["2025-05-16","Spring",0.42,0,39.6617,63.8559,76,60.31,0.2309,3.81,14.673564,0.090846],["2025-05-17","Spring",0.68,0,80.1522,18.7212,82.5823,59.38,0.2013,3.8,-1.339984,-0.096433],["2025-05-18","Spring",74.18,1,9.9861,0,84.6028,60.69,0.2916,3.79,23.579934,0.164664],["2025-05-19","Spring",71.1,1,0,0,77.7322,64.27,0.12,3.79,43.960912,0.246422],["2025-05-20","Spring",71.72,1,0,0,78.2058,66.12,0.11,3.77,45.226112,0.259247],["2025-05-21","Spring",64.17,0,0.2449,0,83.0204,64.17,0.1,3.76,42.261554,0.221909],["2025-05-22","Spring",69.77,0,1,22.7906,85.5328,62.23,0.13,3.77,36.656338,0.19986],["2025-05-23","Spring",0.39,0,73.6598,0,78.7776,62.64,0.1456,3.76,8.654244,-0.0427],["2025-05-24","Spring",4.98,0,16.252,0,78.7886,60.48,0.2079,3.74,26.697607,0.143896],["2025-05-25","Spring",27.63,0,70.1859,0,77.7995,61.23,0.252,3.74,1.985593,-0.037784],["2025-05-26","Spring",0.61,0,4.2254,95.1384,77.1897,62.78,0.17,3.73,30.788922,0.227607],["2025-05-27","Spring",0.5,0,59.8072,0,77.6417,61.68,0.1482,3.72,12.816064,-0.005318],["2025-05-28","Spring",0.57,0,100,13.9049,81.8313,61.4,0.2234,3.72,-11.506713,-0.15907],["2025-05-29","Spring",0.53,0,8.1585,51.1263,83.5246,62.89,0.22,3.71,25.64715,0.187093],["2025-05-30","Spring",0.98,0,4.2968,86.9091,87.1484,64.19,0.2785,3.7,20.870132,0.211026],["2025-05-31","Spring",18.44,0,0,100,85.091,67.56,0.3772,3.69,18.594287,0.273027],["2025-06-01","Summer",63.84,0,0,0.6443,79.8711,67.66,0.2887,3.69,28.918353,0.25847],["2025-06-02","Summer",0.4,0,100,0,81.8806,65.12,0.2152,3.69,-11.268194,-0.139108],["2025-06-03","Summer",0.63,0,56.7379,68.8564,88.5593,62.72,0.5133,3.68,-20.512855,0.002167],["2025-06-04","Summer",1.15,0,99.8988,0,84.1012,62.4,0.38,3.67,-25.240437,-0.165486],["2025-06-05","Summer",0.49,0,99.9076,0,83.9076,62.78,0.32,3.67,-21.044352,-0.164968],["2025-06-06","Summer",0.54,0,100,0,85.8321,62.8,0.27,3.67,-18.556833,-0.174217],["2025-06-07","Summer",0.74,0,97.5616,0,85.9243,62.09,0.2208,3.66,-15.243839,-0.177511],["2025-06-08","Summer",0.61,0,99.0517,0,86,62.61,0.18,3.66,-12.889973,-0.180509],["2025-06-09","Summer",1.21,0,0,0,87.6997,61.75,0.2688,3.65,21.751222,0.167729],["2025-06-10","Summer",0.51,0,0,0,80.7894,62.83,0.2089,3.65,28.873869,0.195786],["2025-06-11","Summer",0.89,0,5.8201,0,84.9089,63.52,0.2395,3.65,23.503993,0.170932],["2025-06-12","Summer",2.41,0,89.2634,1.9225,84.8837,61.19,0.1596,3.65,-8.532527,-0.15846],["2025-06-13","Summer",1.15,0,1,0,83.9031,62.44,0.21,3.64,26.668338,0.177108],["2025-06-14","Summer",0.85,0,0,0,84.8954,64.6,0.2395,3.64,26.482366,0.200975],["2025-06-15","Summer",59.79,0,0,0,77.878,67.32,0.15,3.64,36.778921,0.243719],["2025-06-16","Summer",37.38,0,0,0,81.8664,67.12,0.09,3.63,38.747704,0.224068],["2025-06-17","Summer",71.93,1,11.932,0,87.9514,67.12,0.0801,3.63,32.151446,0.161545],["2025-06-18","Summer",1.98,0,28.9852,0,84.9852,65.12,0.11,3.63,22.579121,0.091171],["2025-06-19","Summer",0.97,0,1.0005,0,81.9989,64.4,0.21,3.63,28.529643,0.200664],["2025-06-20","Summer",1.26,0,78.9615,0,78.9965,64.22,0.21,3.63,-3.503207,-0.073717],["2025-06-21","Summer",1.23,0,99.3487,0,68.0072,64.94,0.13,3.63,-2.523184,-0.111618],["2025-06-22","Summer",34.31,0,0,0,82.0313,64.57,0.16,3.63,32.276677,0.202748],["2025-06-23","Summer",0.9,0,2.9867,0,76.0266,61.51,0.1601,3.63,30.843092,0.180094],["2025-06-24","Summer",1.34,0,99,0,82,63.86,0.2402,3.63,-15.260589,-0.157037],["2025-06-25","Summer",63.04,0,1.9642,0,82.0179,64.57,0.17,3.62,30.503741,0.194564],["2025-06-26","Summer",0.93,0,0,0,84.0196,63.68,0.2298,3.63,26.413771,0.192162],["2025-06-27","Summer",68.67,0,0,0,85.0417,64.75,0.1702,3.63,30.680096,0.195911],["2025-06-28","Summer",1.68,0,0,0,80.0868,66.73,0.12,3.63,37.1632,0.227508],["2025-06-29","Summer",7.99,0,4.5757,0,86.0443,66.37,0.1002,3.63,34.095372,0.187902],["2025-06-30","Summer",1.73,0,6.0634,0,86,65.84,0.0802,3.64,34.661731,0.177808],["2025-07-01","Summer",1.18,0,0,0,81.0435,64.39,0.1302,3.64,34.70527,0.203811],["2025-07-02","Summer",2.38,0,0,0,81.0627,64.21,0.2098,3.65,29.762037,0.208674],["2025-07-03","Summer",1.04,0,7.8627,0,83,64.76,0.15,3.65,29.989128,0.17595],["2025-07-04","Summer",31.24,0,0,0,82.0537,66.91,0.1702,3.66,34.289208,0.231582],["2025-07-05","Summer",50.75,0,0,0,85.0472,65.83,0.1603,3.66,33.034954,0.211063],["2025-07-06","Summer",0.92,0,5.1316,0,86,64.4,0.1901,3.66,27.534653,0.17733],["2025-07-07","Summer",1.96,0,0,0,83.0203,65.84,0.15,3.66,34.426284,0.216712],["2025-07-08","Summer",51.64,0,0,0.0133,80.9933,68.18,0.09,3.67,41.067843,0.244035],["2025-07-09","Summer",76.56,1,0,0,85.0055,68.54,0.11,3.67,38.623927,0.236552],["2025-07-10","Summer",76.97,1,1,0,83.9952,67.82,0.17,3.69,34.781932,0.236155],["2025-07-11","Summer",2.25,0,42,0,85.9809,65.12,0.2701,3.69,8.279408,0.061478],["2025-07-12","Summer",34.13,0,0,0,81.9768,65.67,0.1999,3.69,32.38447,0.226545],["2025-07-13","Summer",3.32,0,12.8445,0,84.9309,66.39,0.16,3.7,29.301901,0.177407],["2025-07-14","Summer",2.86,0,9.9532,0,81.9766,65.67,0.3598,3.71,18.538216,0.20413],["2025-07-15","Summer",6.55,0,0,0,79.9401,65.68,0.2003,3.71,33.70407,0.236384],["2025-07-16","Summer",81.33,1,0,0,79.8524,66.77,0.1696,3.72,36.83064,0.247234],["2025-07-17","Summer",7.4,0,49.3354,1.1772,81.8671,68.21,0.3504,3.73,4.981597,0.090275],["2025-07-18","Summer",3.02,0,100,0,85,67.1,0.229,3.74,-10.257489,-0.119647],["2025-07-19","Summer",3.32,0,92.5772,0,81.9396,65.52,0.16,3.74,-2.792423,-0.103375],["2025-07-20","Summer",2.61,0,66.3454,0,80,65.84,0.1493,3.75,10.223694,0.001576],["2025-07-21","Summer",1.47,0,40.9836,0,79.9218,66.92,0.16,3.75,21.108146,0.104859],["2025-07-22","Summer",0.9,0,100,0,83.8246,66.04,0.1682,3.76,-6.138578,-0.126978],["2025-07-23","Summer",4.25,0,24.6095,0,84.9024,66.27,0.099,3.78,30.577847,0.143622],["2025-07-24","Summer",3.7,0,26.4037,0,84.892,66.78,0.0689,3.79,32.438854,0.142015],["2025-07-25","Summer",3.2,0,18.2556,0,80.7626,64.98,0.09,3.79,34.653647,0.167703],["2025-07-26","Summer",67.21,0,0,36.0897,79.3507,65.21,0.15,3.8,37.451783,0.252132],["2025-07-27","Summer",2.97,0,1.7172,0,84.5758,65.02,0.08,3.81,41.555757,0.218911],["2025-07-28","Summer",1.94,0,25.0802,0,84.8467,65.54,0.14,3.82,28.428424,0.144262],["2025-07-29","Summer",72.43,1,0,0,85.5032,65.78,0.1117,3.82,40.798209,0.233536],["2025-07-30","Summer",17.83,0,5.2868,0,85.6434,66.08,0.1418,3.84,37.420034,0.222342],["2025-07-31","Summer",71.74,1,0,0,83.426,65.8,0.1462,3.84,39.951132,0.245703],["2025-08-01","Summer",56.65,0,0,0,86.1809,65.48,0.13,3.86,40.372623,0.23655],["2025-08-02","Summer",9.79,0,0,0,80.1258,66.4,0.14,3.86,42.588428,0.264801],["2025-08-03","Summer",22.04,0,0,0,78.8366,67.67,0.13,3.87,44.955265,0.282436],["2025-08-04","Summer",66.75,0,0,0.2472,75.0114,67.1,0.2474,3.88,38.658738,0.297694],["2025-08-05","Summer",80.79,1,0,0,83.214,68.01,0.2226,3.89,38.317301,0.281628],["2025-08-06","Summer",66.29,0,0,0,82.8914,70.33,0.19,3.9,42.578164,0.305241],["2025-08-07","Summer",87.22,1,0,0,75.2442,71.43,0.23,3.91,43.88582,0.343838],["2025-08-08","Summer",2.42,0,63.8409,0,86,68.6,0.29,3.92,7.353968,0.057502],["2025-08-09","Summer",1.3,0,62.1841,0,85.6754,67.88,0.1968,3.93,13.904489,0.053225],["2025-08-10","Summer",75.38,1,0,0,83.318,68.79,0.11,3.94,47.597919,0.290462],["2025-08-11","Summer",72.33,1,0.7155,0,82.9268,66.57,0.23,3.94,38.074207,0.274757],["2025-08-12","Summer",1.38,0,7.5009,0,82.8757,66.33,0.34,3.95,28.297195,0.256686],["2025-08-13","Summer",2.29,0,0,0,81.6079,67.17,0.4918,3.97,23.433488,0.308972],["2025-08-14","Summer",1.95,0,9.6742,0,83.771,65.7,0.2159,3.97,35.137244,0.235405],["2025-08-15","Summer",2.21,0,20.1377,0,83.1449,64.63,0.1257,3.98,36.210502,0.184932],["2025-08-16","Summer",54.69,0,0,0,80.5543,65.46,0.13,3.99,46.308683,0.275875],["2025-08-17","Summer",1.31,0,0,0,85.1437,66.71,0.24,4,38.867632,0.282849],["2025-08-18","Summer",68.76,0,0,0,84.5518,67.81,0.16,4.01,45.335151,0.292153],["2025-08-19","Summer",65.23,0,0,0,83.9936,68.54,0.08,4.02,51.518202,0.297785],["2025-08-20","Summer",78.09,1,0,21.8939,77.4378,71.35,0.13,4.03,51.835397,0.354406],["2025-08-21","Summer",74.93,1,0,85.2194,72.8397,72.99,0.1346,4.03,50.807723,0.3961],["2025-08-22","Summer",69.43,0,0,4.5227,80,72.78,0.1856,4.05,50.035566,0.364609],["2025-08-23","Summer",81.44,1,0,13.3272,78.2617,73.82,0.2558,4.05,46.439713,0.386175],["2025-08-24","Summer",77.4,1,0,0,74.8011,71.38,0.184,4.06,51.504572,0.367566],["2025-08-25","Summer",81.94,1,1,0,81.5215,70.25,0.14,4.06,50.636295,0.329283],["2025-08-26","Summer",79.98,1,0,0,77.72,70.26,0.16,4.08,51.755597,0.349406],["2025-08-27","Summer",85.91,1,0,100,77.0183,72.44,0.1768,4.08,46.863655,0.391647],["2025-08-28","Summer",68.67,0,0,0,89,73.83,0.1068,4.09,54.123628,0.348407],["2025-08-29","Summer",73.52,1,0,0,65.1911,74.93,0.07,4.09,65.839484,0.430133],["2025-08-30","Summer",73.83,1,0,0,82.6603,72.12,0.06,4.1,58.406827,0.349762],["2025-08-31","Summer",73.33,1,0,0,74.022,72.68,0.0926,4.11,60.132279,0.38555],["2025-09-01","Fall",1.62,0,0,1,79.4048,73.46,0.0923,4.11,58.901671,0.429974],["2025-09-02","Fall",79.17,1,0,0,84,73.44,0.14,4.12,54.540441,0.420152],["2025-09-03","Fall",76.66,1,0,0,74.955,73.26,0.0919,4.13,61.030257,0.44486],["2025-09-04","Fall",59.85,0,0,0,86.3385,70.43,0.1,4.13,54.295696,0.382377],["2025-09-05","Fall",61.02,0,0,0,84.2948,69.54,0.0815,4.14,55.844723,0.380409],["2025-09-06","Fall",79.34,1,0,0,83.2508,70.83,0.1113,4.15,55.589884,0.400019],["2025-09-07","Fall",71.84,1,0,0,71.3101,72.97,0.07,4.15,64.120109,0.455159],["2025-09-08","Fall",66.81,0,10.9188,0,86.2436,69.58,0.0508,4.15,52.826664,0.335085],["2025-09-09","Fall",3.46,0,48.1242,0,79,69.83,0.0706,4.16,38.91178,0.228326],["2025-09-10","Fall",58,0,96.1465,0,75.9634,69.08,0.14,4.17,14.976738,0.062708],["2025-09-11","Fall",24.09,0,21.8861,0,81,67.46,0.0701,4.17,47.833849,0.295219],["2025-09-12","Fall",6.15,0,18.9426,0,79.9754,67.65,0.1499,4.18,44.777381,0.317621],["2025-09-13","Fall",30.93,0,97.0614,0,80.9386,68.02,0.17,4.18,10.390539,0.037266],["2025-09-14","Fall",2.34,0,38.9884,0,86.8935,68.04,0.1395,4.18,34.78633,0.227145],["2025-09-15","Fall",72.2,1,0,0,84.5451,70.84,0.09,4.18,57.402053,0.39986],["2025-09-16","Fall",75.42,1,0,35.3425,64.5079,75.63,0.079,4.19,67.184026,0.516003],["2025-09-17","Fall",0.41,0,0,100,85.8474,71.58,0.1824,4.19,46.168833,0.428253],["2025-09-18","Fall",68.35,0,8.8563,0,89.5689,71.73,0.1186,4.19,51.003385,0.364777],["2025-09-19","Fall",28.85,0,0,0,90.501,70.64,0.07,4.19,56.706383,0.38008],["2025-09-20","Fall",3.56,0,4.0551,0,91.2441,69.43,0.08,4.2,53.473803,0.353515],["2025-09-21","Fall",37.3,0,0,100,87,71.29,0.12,4.2,49.839147,0.419624],["2025-09-22","Fall",1.78,0,0,37.5854,86.2342,69.88,0.1,4.2,53.89745,0.39589],["2025-09-23","Fall",34.33,0,0,0,92.9727,70.8,0.12,4.21,53.343071,0.380636],["2025-09-24","Fall",4.24,0,0,0,94.6031,69.33,0.07,4.2,54.55283,0.356253],["2025-09-25","Fall",1.77,0,98.4906,0,87.6981,67.23,0.1379,4.2,9.428118,0.004867],["2025-09-26","Fall",2.24,0,30.0809,16.8913,88.3513,66.25,0.2135,4.2,31.58305,0.248262],["2025-09-27","Fall",79.94,1,2.3065,4.4273,78.2662,68.07,0.19,4.21,50.832003,0.395648],["2025-09-28","Fall",70.62,1,0,0,77.5236,69.46,0.1137,4.2,57.962145,0.412713],["2025-09-29","Fall",65.7,0,12.3037,0,82.2173,68.28,0.1522,4.2,47.721885,0.344603],["2025-09-30","Fall",77.25,1,0,0,79.3458,67.14,0.08,4.21,58.022767,0.383787],["2025-10-01","Fall",59.97,0,11.9012,0,89.2575,67.59,0.0356,4.21,52.627307,0.31199],["2025-10-02","Fall",65.6,0,1.0847,0,85.7119,67.25,0.0354,4.2,57.920582,0.356843],["2025-10-03","Fall",56.92,0,26.3445,0,71.9181,67.35,0.0452,4.2,51.623761,0.309509],["2025-10-04","Fall",75.94,1,0,0,71.9948,67.46,0.07,4.2,61.23182,0.407158],["2025-10-05","Fall",75.58,1,0,0,78.9541,66.58,0.0948,4.2,56.483223,0.3786],["2025-10-06","Fall",73.88,1,0,0,79.3666,66.07,0.16,4.19,51.470291,0.374702],["2025-10-07","Fall",70.16,1,2.8292,0,83.3025,65.99,0.14,4.19,50.087055,0.350348],["2025-10-08","Fall",75.8,1,0,0,79.2387,66.52,0.1417,4.19,53.027908,0.378382],["2025-10-09","Fall",77.55,1,0,84.4735,79.9592,68.19,0.2539,4.18,41.716084,0.412855],["2025-10-10","Fall",77.86,1,0,0,79.7418,70.12,0.18,4.18,52.812378,0.413192],["2025-10-12","Fall",70.33,1,0.3296,0,91.3296,64.94,0.1,4.17,49.438404,0.318442],["2025-10-13","Fall",8.62,0,34.6581,0,68.2369,63.94,0.18,4.17,37.301693,0.260377],["2025-10-14","Fall",55.83,0,44.289,0,93.8671,60.98,0.13,4.16,24.715102,0.112653],["2025-10-15","Fall",72.66,1,0,0,73.0762,61.54,0.07,4.16,55.15922,0.33839],["2025-10-16","Fall",68,0,0,0,76.5014,64.27,0.0425,4.16,57.754231,0.353104],["2025-10-17","Fall",69.22,0,0,0,68.3108,67.93,0.0523,4.15,62.524599,0.413435],["2025-10-18","Fall",67.9,0,0,3.3669,70,69.43,0.06,4.15,62.366683,0.424156],["2025-10-19","Fall",69.1,0,0,0,76.7654,69.1,0.06,4.14,59.581144,0.397765],["2025-10-20","Fall",68.97,0,0,0,66.3451,67.78,0.04,4.13,63.297257,0.413786],["2025-10-21","Fall",2.36,0,0,0.3079,90.6158,65.7,0.16,4.13,45.330807,0.326304],["2025-10-22","Fall",56.63,0,26.9337,0,78.4069,65.02,0.0727,4.12,43.105171,0.252426],["2025-10-23","Fall",75.09,1,0,0,79.1176,65.22,0.1024,4.11,52.181376,0.349677],["2025-10-24","Fall",1.18,0,0,0,91.2996,65.01,0.171,4.1,42.968727,0.312882],["2025-10-25","Fall",1.76,0,0,2.8352,83.3295,64.33,0.1816,4.1,44.461668,0.331724],["2025-10-26","Fall",70.9,1,0,0,86.2608,65.07,0.2007,4.1,42.914999,0.330828],["2025-10-27","Fall",74.71,1,0,0,86.1934,64.9,0.1595,4.09,45.14269,0.324973],["2025-10-28","Fall",69.26,0,13.5549,0,90.9682,67.81,0.15,4.08,40.206867,0.287818],["2025-10-29","Fall",66.76,0,0,0,39.0156,74.28,0.04,4.07,76.169779,0.55171],["2025-10-30","Fall",69.46,0,20.9966,0,83.998,68.54,0.05,4.06,45.909355,0.279823],["2025-10-31","Fall",70.89,1,0,1.2861,85.9364,64.78,0.1298,4.06,46.067118,0.317816],["2025-11-01","Fall",1.3,0,0,0,88.8756,64.25,0.2097,4.06,39.566719,0.308347],["2025-11-02","Fall",80.59,1,0,71.1032,79.6323,67.04,0.1995,4.05,41.272143,0.374402],["2025-11-03","Fall",69.66,0,0,0,77.2745,65.83,0.1488,4.04,48.213488,0.352386],["2025-11-04","Fall",15.69,0,0,0,77.4033,64.59,0.167,4.03,45.756516,0.339093],["2025-11-05","Fall",73.33,1,0,34.7699,71.6467,63.31,0.0918,4.02,49.385548,0.343794],["2025-11-06","Fall",2.26,0,48.7628,0,79.4916,65.82,0.1469,4.01,26.002362,0.163952],["2025-11-07","Fall",74.08,1,1.7707,0,89.9681,65.21,0.0889,4,45.074469,0.290182],["2025-11-08","Fall",74.79,1,5,0,86.9823,62.94,0.1375,4,39.951973,0.26833],["2025-11-09","Fall",1.66,0,1.8606,0,85.7457,66.12,0.203,3.99,39.61897,0.317291],["2025-11-10","Fall",20.67,0,1.1511,89.5111,75.64,67.41,0.174,3.98,40.957859,0.375808],["2025-11-11","Fall",2.84,0,0,100,83.051,67.09,0.1568,3.98,39.051198,0.354767],["2025-11-12","Fall",73.55,1,0,99.6534,76.267,67.03,0.15,3.97,41.587673,0.372813],["2025-11-13","Fall",0.5,0,0,98.3463,61.53,69.33,0.1182,3.96,50.41085,0.436889],["2025-11-14","Fall",0.38,0,25.8375,100,94.8063,64.76,0.17,3.95,20.403671,0.197945],["2025-11-15","Fall",2.06,0,48.0384,0,89,60.23,0.062,3.94,21.996643,0.064646],["2025-11-16","Fall",21.56,0,19.2124,0,87.0885,60.8,0.0479,3.93,35.899884,0.177712],["2025-11-17","Fall",3.3,0,0.779,100,80.8949,62.24,0.0722,3.93,39.735947,0.296678],["2025-11-18","Fall",6.9,0,22.7081,49.4163,78.4789,56.39,0.0769,3.92,29.194603,0.156717],["2025-11-19","Fall",73.84,1,0.4738,0,74.3419,58.25,0.06,3.91,45.08388,0.256748],["2025-11-20","Fall",1.33,0,52.3546,98.4882,83.8268,58.13,0.0873,3.9,11.97733,0.056099],["2025-11-21","Fall",5.16,0,22.0196,72.9411,90.9869,58.33,0.09,3.89,23.378476,0.139748],["2025-11-22","Fall",75.53,1,1.2853,69.5394,76.2288,61.26,0.14,3.89,36.633315,0.291561],["2025-11-23","Fall",66.84,0,0,0,92.1604,61.96,0.05,3.88,41.443206,0.234721],["2025-11-24","Fall",51.34,0,0,0,85.8555,60.28,0.1073,3.87,38.449977,0.23928],["2025-11-25","Fall",66.3,0,0,0,76,63.79,0.06,3.87,47.666498,0.301369],["2025-11-26","Fall",51.53,0,0,58.5579,67.1211,66.24,0.0572,3.86,49.222216,0.361153],["2025-11-27","Fall",72.47,1,0,2.8768,64.4384,62.94,0.0772,3.86,49.590288,0.328294],["2025-11-28","Fall",72.68,1,2.1479,0,84.8755,61.1,0.0972,3.84,38.254207,0.236917],["2025-11-29","Fall",66.56,0,0,6.8826,87.7058,59.57,0.1071,3.84,35.963653,0.222646],["2025-11-30","Fall",69.18,0,0,0,81.8211,57.06,0.2242,3.83,28.757482,0.220318],["2025-12-01","Winter",76.61,1,0,0,85.3837,60.43,0.1342,3.83,49.23773,0.325995],["2025-12-02","Winter",75.79,1,1.4162,88.492,80.7892,59.99,0.1342,3.82,44.595807,0.344412],["2025-12-03","Winter",49.07,0,0,0,72.952,60.69,0.07,3.81,57.391748,0.359258],["2025-12-04","Winter",51.47,0,0,0,49.6581,63.26,0.04,3.81,69.595522,0.454344],["2025-12-05","Winter",68.4,0,0,0,54.4446,60.77,0.04,3.8,65.697569,0.413288],["2025-12-06","Winter",70.03,1,0,0,73.5016,61.33,0.05,3.8,58.65864,0.360948],["2025-12-07","Winter",68.33,0,0,0,68.8081,62.69,0.0771,3.8,59.629709,0.39053],["2025-12-08","Winter",69.16,0,0,0,70.2702,65.15,0.04,3.79,63.040581,0.406347],["2025-12-09","Winter",68.74,0,0,0,54.2859,68.21,0.04,3.79,71.067631,0.485625],["2025-12-10","Winter",66.79,0,0,0,50.8864,67.96,0.07,3.79,70.178108,0.495547],["2025-12-11","Winter",66.69,0,0,0,62.0844,65.77,0.07,3.78,64.208003,0.437723],["2025-12-12","Winter",2.76,0,0,99.2758,86.4143,61.9,0.1445,3.78,42.13951,0.346884],["2025-12-13","Winter",0.95,0,7.0997,100,95.6426,58.82,0.1719,3.78,31.704257,0.264192],["2025-12-14","Winter",2.8,0,2.2666,0,94.6668,59.17,0.214,3.77,37.07118,0.271566],["2025-12-15","Winter",2.15,0,52.4108,0,94.6933,59.83,0.2195,3.77,16.002537,0.097122],["2025-12-16","Winter",77.81,1,0,85.1001,89.7222,60,0.1574,3.77,39.199204,0.314538],["2025-12-17","Winter",72.37,1,1,6.7562,86.0055,61.56,0.1225,3.77,47.99388,0.321844],["2025-12-18","Winter",68.12,0,0,71.2954,80.5443,63.75,0.1,3.77,49.777794,0.373708],["2025-12-19","Winter",2.91,0,42.1684,0,88.7034,59.75,0.1429,3.77,27.327796,0.146931],["2025-12-20","Winter",72.33,1,2.6837,7.7481,87.949,60.47,0.1377,3.76,44.429923,0.298436],["2025-12-21","Winter",53.9,0,0,98,87.4609,61.42,0.2012,3.76,37.228597,0.338756],["2025-12-22","Winter",0.66,0,0,100,88.3085,61.91,0.1737,3.76,38.947493,0.33967],["2025-12-23","Winter",1.79,0,99.7974,0,70.3923,62.71,0.09,3.76,14.831621,0.01906],["2025-12-24","Winter",52.74,0,98.0667,99.8067,93,62.17,0.06,3.77,3.589649,-0.03216],["2025-12-25","Winter",15.8,0,1.8163,86.6116,88.7142,62.41,0.04,3.77,48.045563,0.327722],["2025-12-26","Winter",11.16,0,94.2215,100,89.3054,60.51,0.13,3.76,0.484066,-0.02061],["2025-12-27","Winter",70.32,1,0.3265,0,76.0409,56.53,0.0516,3.77,52.969916,0.299384],["2025-12-28","Winter",65.83,0,0,0.7625,64.8475,59.52,0.06,3.77,58.794574,0.365222],["2025-12-29","Winter",71.87,1,0,83.6676,49.121,64.68,0.05,3.77,64.226488,0.478415],["2025-12-30","Winter",0.44,0,0,100,37.13,69.38,0.12,3.77,66.65042,0.569008],["2025-12-31","Winter",2.26,0,100,100,98.8818,60.14,0.1424,3.78,-5.852366,-0.070312],["2026-01-01","Winter",10.08,0,99.6949,0,90.3051,61.39,0.041,3.78,10.498981,-0.054401],["2026-01-02","Winter",1.59,0,16.5537,99.2859,92.7322,63.45,0.1582,3.78,33.165265,0.283793],["2026-01-03","Winter",6.88,0,31.6225,59.908,88.7704,61.1,0.13,3.79,30.797413,0.211324],["2026-01-04","Winter",3.1,0,69.0308,75.5227,90.873,59.75,0.0887,3.8,15.262297,0.058127],["2026-01-05","Winter",82.45,1,4.8492,98.1005,87.6482,60.35,0.08,3.8,43.279259,0.309338],["2026-01-06","Winter",9.88,0,0.0367,0,79.7428,59.97,0.12,3.79,50.593547,0.330906],["2026-01-07","Winter",72.96,1,21.908,0,81.885,60.11,0.0698,3.8,44.202894,0.245202],["2026-01-08","Winter",72.08,1,5.0633,0,76.8824,56.33,0.0699,3.81,50.555291,0.285727],["2026-01-09","Winter",73.99,1,0,0,53.9385,57.19,0.03,3.81,64.116357,0.380478],["2026-01-10","Winter",71.14,1,0,0,27.039,62.19,0.03,3.82,77.822438,0.514226],["2026-01-11","Winter",71.74,1,0,1.1361,53.3535,64.19,0.06,3.83,68.232467,0.457056],["2026-01-12","Winter",70.71,1,0,16,47.8538,63.46,0.09,3.83,66.875766,0.471179],["2026-01-13","Winter",67.77,0,0,0,35.2544,65.73,0.04,3.84,77.520614,0.528078],["2026-01-14","Winter",66.53,0,0,0,51.1572,65.55,0.08,3.85,69.433603,0.481724],["2026-01-15","Winter",68.34,0,0,0,43.0313,68.63,0.13,3.85,71.467545,0.54034],["2026-01-16","Winter",68.41,0,0,79.1992,53.0902,67.65,0.09,3.86,65.468723,0.512781],["2026-01-17","Winter",60.53,0,0,0,37.5025,67.66,0.07,3.86,76.863823,0.545674],["2026-01-18","Winter",70.27,1,0,0.4196,47.1399,66.26,0.07,3.87,72.631832,0.503967],["2026-01-19","Winter",66.95,0,0,0,53.4662,63.84,0.0916,3.88,67.486731,0.463661],["2026-01-20","Winter",2.03,0,0,94.6841,80.5392,61.9,0.1317,3.89,48.656345,0.382136],["2026-01-21","Winter",2.55,0,4.8797,100,91.1203,59.2,0.2719,3.89,31.479874,0.315096],["2026-01-22","Winter",0.92,0,77.3993,59.1413,91.0122,59.93,0.156,3.9,11.462859,0.047752],["2026-01-23","Winter",67.5,0,33.6354,1.5635,82.8729,60.68,0.1756,3.9,35.481496,0.229502],["2026-01-24","Winter",66.98,0,2,0,80.6383,58.22,0.1723,3.92,48.706457,0.32929],["2026-01-25","Winter",10.25,0,0,100,69.7501,58.87,0.1525,3.92,49.496828,0.392599],["2026-01-26","Winter",68.03,0,0,0,61.3915,61.37,0.07,3.92,65.375576,0.420316],["2026-01-27","Winter",83.36,1,0,100,61.9711,60.34,0.0828,3.94,58.470847,0.430145],["2026-01-28","Winter",75.77,1,0,100,64.4871,60.28,0.263,3.94,45.977885,0.433201],["2026-01-29","Winter",71.31,1,0,1.5663,42.8796,67.33,0.0731,3.96,77.43358,0.543523],["2026-01-30","Winter",72.08,1,0,0,39.6964,69.5,0.06,3.96,81.14111,0.573667],["2026-01-31","Winter",78.6,1,0,0,49.0346,68.29,0.1034,3.96,74.101801,0.53574],["2026-02-01","Winter",65.33,0,0,1.0819,54.8032,65.59,0.12,3.98,69.473757,0.495922],["2026-02-02","Winter",74.67,1,4.1291,65.4078,86.6345,62.51,0.1038,3.98,51.373384,0.363035],["2026-02-03","Winter",74.66,1,0,0,64.5681,65.14,0.11,3.99,66.648489,0.462436],["2026-02-04","Winter",59.68,0,0,0,52.8788,73.48,0.0659,4,80.261598,0.579777],["2026-02-05","Winter",68.15,0,0,94.0751,61.5768,65.56,0.1642,4.01,59.799178,0.499107],["2026-02-06","Winter",68.96,0,17.3871,96.8774,87.0709,61.27,0.1244,4.01,42.468048,0.313481],["2026-02-07","Winter",64.31,0,0.5459,0,89.2707,61.41,0.1045,4.02,56.015488,0.352451],["2026-02-08","Winter",72.09,1,0,0,57.2865,67.86,0.05,4.03,76.363013,0.514728],["2026-02-09","Winter",5.37,0,0,100,69.7564,65.25,0.1694,4.04,56.873667,0.477415],["2026-02-10","Winter",0.84,0,0.5,100,71,61.97,0.26,4.04,47.932488,0.445038],["2026-02-11","Winter",63.1,0,58.8829,25.215,84.0906,58.71,0.13,4.05,28.996651,0.141967],["2026-02-12","Winter",89.63,1,0,98.4096,76.1205,59.77,0.1253,4.06,53.979088,0.404022],["2026-02-13","Winter",73.5,1,2.7296,0,84.3606,61.06,0.05,4.07,61.597708,0.361365],["2026-02-14","Winter",66.96,0,0,59.5933,78.4794,59.59,0.1212,4.08,56.08293,0.39136],["2026-02-15","Winter",11.35,0,0.5747,99.5747,72.6202,58.42,0.09,4.08,56.772719,0.400764],["2026-02-16","Winter",51.09,0,35.1975,0,90.1787,55.13,0.12,4.09,37.424386,0.175301],["2026-02-17","Winter",47.46,0,6.9609,8.1492,79.6234,55.82,0.1,4.1,54.785882,0.318498],["2026-02-18","Winter",57.05,0,23.6962,0,62.7103,53.21,0.04,4.11,56.397207,0.280526],["2026-02-19","Winter",2.57,0,65.0398,0,89.7345,54.71,0.099,4.11,26.594207,0.0667],["2026-02-20","Winter",74.28,1,0,0,68.8232,53.23,0.07,4.12,62.628841,0.35125],["2026-02-21","Winter",66.89,0,0,98.3059,70.3224,58.47,0.1132,4.12,57.674061,0.418489],["2026-02-22","Winter",66.25,0,0,0,73.4279,60.59,0.06,4.13,67.487415,0.411058],["2026-02-23","Winter",66.23,0,0,49.5384,72.717,63.51,0.1069,4.13,64.115978,0.453792],["2026-02-24","Winter",66.14,0,0,97.2969,64.1404,65.47,0.157,4.14,63.028209,0.512701],["2026-02-25","Winter",71.07,1,0,0,80.4519,63,0.0872,4.14,65.356204,0.416798],["2026-02-26","Winter",67.29,0,0,0,65.1139,66.98,0.0973,4.15,73.502511,0.505543],["2026-02-27","Winter",64.86,0,0,0,47.9766,74.63,0.0674,4.15,87.338986,0.632065],["2026-02-28","Winter",69.96,0,6.8187,0,58.8797,70.57,0.11,4.16,75.053874,0.538105],["2026-03-01","Spring",63.39,0,3.1449,0,67.0841,67.64,0.0477,4.16,64.834044,0.359941],["2026-03-02","Spring",75.13,1,0,20.2734,78.4903,60.65,0.09,4.17,53.237119,0.275072],["2026-03-03","Spring",75.23,1,0,77.6498,72.7729,61.81,0.09,4.17,52.888049,0.314203],["2026-03-04","Spring",67.17,0,0,87.2077,81.864,60.06,0.14,4.17,44.559986,0.273772],["2026-03-05","Spring",69.23,0,0,0,66.237,61.03,0.0618,4.18,61.180833,0.31288],["2026-03-06","Spring",73.92,1,0,0,44.5299,64.06,0.1,4.18,68.788741,0.411883],["2026-03-07","Spring",69.9,0,0,0.1505,52.6896,66.86,0.0685,4.18,69.994449,0.412589],["2026-03-08","Spring",78.19,1,0,8.6232,56.7246,64.33,0.1014,4.18,64.048568,0.378747],["2026-03-09","Spring",63.42,0,0.2499,0,78.3752,60.91,0.1512,4.18,50.911247,0.279166],["2026-03-10","Spring",77.33,1,27.6847,0.8877,78.6631,60.56,0.1689,4.2,38.36133,0.180334],["2026-03-11","Spring",74.03,1,0,0,80.7008,61.45,0.08,4.2,55.757562,0.27716],["2026-03-12","Spring",67.18,0,0,0.9128,40.8255,72.45,0.0791,4.19,78.041603,0.506811],["2026-03-13","Spring",59.33,0,0,99.1026,49.8034,69.96,0.1293,4.19,64.124527,0.47497],["2026-03-14","Spring",76.27,1,24.1248,0,84.688,62.52,0.1,4.2,43.65702,0.189597],["2026-03-15","Spring",79.43,1,2,91.9483,86.7496,62.1,0.169,4.19,41.980458,0.277773],["2026-03-16","Spring",80.23,1,0,3.9244,60.8487,68.06,0.1996,4.2,59.971843,0.411794],["2026-03-17","Spring",78.35,1,3.0512,1.4079,62.9232,72,0.08,4.2,68.720155,0.425355],["2026-03-18","Spring",78.37,1,11.9731,0,73.9463,68.57,0.05,4.19,60.111224,0.321483],["2026-03-19","Spring",69.94,0,40.983,0,79.9869,69.44,0.07,4.19,45.059022,0.207983],["2026-03-20","Spring",67.3,0,24.1508,0,82.0646,68.87,0.0901,4.19,49.715277,0.258076],["2026-03-21","Spring",73,1,0,99.9544,85.0912,65.64,0.11,4.19,49.423861,0.322881],["2026-03-22","Spring",77.43,1,0,0,88.0696,64.72,0.13,4.19,52.087297,0.288386],["2026-03-23","Spring",79.22,1,5.7193,0,84.0936,64.37,0.1,4.19,52.744927,0.274501],["2026-03-24","Spring",3.28,0,5.2349,0,87.1762,63.99,0.2006,4.19,45.113512,0.269385],["2026-03-25","Spring",10.22,0,0.9294,0,87.0706,63.49,0.2386,4.19,44.159511,0.282725],["2026-03-26","Spring",20.3,0,0,0,85.1651,64.88,0.12,4.18,53.584106,0.296523],["2026-03-27","Spring",84.12,1,0,100,79.1888,65.41,0.27,4.18,40.802947,0.347102],["2026-03-28","Spring",26.03,0,0.1063,100,88,65.1,0.2111,4.18,41.143601,0.31287],["2026-03-29","Spring",1.44,0,0,0,83.7087,66.03,0.2147,4.17,48.602287,0.316632],["2026-03-30","Spring",0.61,0,3.0396,100,85.2599,65.41,0.3487,4.18,32.299778,0.322421],["2026-03-31","Spring",0.38,0,69.5671,98,89.7164,64.07,0.4001,4.17,-1.929613,0.056127],["2026-04-01","Spring",63.25,0,0.8464,44.3168,74.3072,62.7,0.1015,4.17,53.814579,0.310065],["2026-04-02","Spring",1,0,21.6542,0,77.1654,61.31,0.1017,4.16,45.15816,0.20289],["2026-04-03","Spring",52.81,0,0,83.709,80.5317,64.81,0.2118,4.16,43.922692,0.327091],["2026-04-04","Spring",70.26,1,0,89.0046,72,67.03,0.07,4.15,57.13437,0.365513],["2026-04-05","Spring",31.21,0,0,100,60.808,66.81,0.162,4.15,54.449897,0.405416],["2026-04-06","Spring",52.01,0,0.7873,0,84.6382,63.17,0.0921,4.14,52.7203,0.269716],["2026-04-07","Spring",73.6,1,0,0,84.6737,63.7,0.12,4.14,51.654345,0.279475],["2026-04-08","Spring",50.87,0,0,4.2558,80.7093,64.19,0.12,4.13,52.896551,0.295515],["2026-04-09","Spring",63.49,0,19.4763,97.0203,88,64.49,0.21,4.13,31.215507,0.227646],["2026-04-10","Spring",3.55,0,88.0408,0.5204,79.4796,63.81,0.08,4.12,18.292854,-0.027561],["2026-04-11","Spring",68.16,0,1.2721,0,78.2721,62.45,0.04,4.11,56.683814,0.272014],["2026-04-12","Spring",41.77,0,39.0118,95.8521,80.284,60.98,0.1172,4.1,28.166757,0.134771],["2026-04-13","Spring",66.36,0,10.1436,0,64,59.77,0.06,4.1,54.430614,0.256789],["2026-04-14","Spring",69.08,0,9.6952,0,75.2317,62.36,0.0831,4.09,50.774746,0.249315],["2026-04-15","Spring",46.61,0,4.8793,0,85.9598,61.4,0.0832,4.08,47.937086,0.222581],["2026-04-16","Spring",56.46,0,25.9958,0,84,61.4,0.1366,4.08,36.282734,0.155592],["2026-04-17","Spring",66.75,0,0,0,76.0319,63.67,0.1234,4.07,52.389597,0.293981],["2026-04-18","Spring",39.23,0,0,100,77.7801,64.32,0.1471,4.06,44.723089,0.312327],["2026-04-19","Spring",65.97,0,0,0,79.1043,63.78,0.1137,4.05,51.381467,0.281505],["2026-04-20","Spring",81.45,1,32.677,100,81.2396,62.28,0.15,4.04,27.331264,0.160143],["2026-04-21","Spring",56.67,0,19.646,0,77.7847,63.9,0.0961,4.03,44.160039,0.211223],["2026-04-22","Spring",69.75,0,9.6629,7.9551,71.809,60.83,0.064,4.03,49.808431,0.234697],["2026-04-23","Spring",67.81,0,0,0.5833,69.5,63.02,0.1042,4.02,53.914643,0.297878],["2026-04-24","Spring",0.53,0,90.4328,98.5711,73.1423,62.65,0.1943,4.01,2.415043,-0.022728],["2026-04-25","Spring",0.75,0,20.209,0,76.2053,59.12,0.2112,4,32.59321,0.168885],["2026-04-26","Spring",23.46,0,24.3736,0,68.8132,59.59,0.0955,4,41.245679,0.173859],["2026-04-27","Spring",64.23,0,5.2588,0,62.9311,60.27,0.08,3.98,52.337429,0.263358],["2026-04-28","Spring",69.36,0,0.4778,0,74.9112,61.54,0.08,3.98,51.026268,0.256365],["2026-04-29","Spring",76.41,1,1.9603,52.4617,78.4703,61.88,0.1049,3.96,44.190849,0.250845],["2026-04-30","Spring",50.49,0,8.9716,0,79.5118,61.88,0.225,3.96,36.148322,0.220648],["2026-05-01","Spring",1.41,0,28.7361,0,82.4853,62.42,0.2303,3.95,26.491671,0.144053],["2026-05-02","Spring",1.63,0,14.7965,99.473,84.527,61.6,0.1805,3.94,28.241757,0.192569],["2026-05-03","Spring",0.86,0,96.7645,95.1468,64.0785,62.41,0.12,3.93,5.327499,-0.039225],["2026-05-04","Spring",1.37,0,47.0562,0,61.1031,62.76,0.09,3.92,34.735771,0.132855],["2026-05-05","Spring",41.88,0,4.2553,0,69.6915,59.6,0.0856,3.91,47.350274,0.227885],["2026-05-06","Spring",65.79,0,22.337,0,82.7283,62.91,0.1158,3.9,35.29931,0.155443],["2026-05-07","Spring",4.46,0,18.8233,0,85.1767,62.03,0.18,3.89,30.829277,0.154285],["2026-05-08","Spring",0.87,0,1.2012,0,85.4023,62.67,0.152,3.88,40.178808,0.220182],["2026-05-09","Spring",1.3,0,7.064,0,83.2256,62.81,0.1023,3.87,41.463793,0.202179],["2026-05-10","Spring",67.05,0,0,0,82.2499,62.22,0.11,3.86,43.557006,0.223627],["2026-05-11","Spring",1.13,0,0,0,84.5485,64.48,0.1664,3.85,40.527569,0.240819],["2026-05-12","Spring",32.67,0,15.0524,91.8063,81.6492,62.01,0.2,3.85,25.934325,0.189005],["2026-05-13","Spring",72.38,1,5.0324,0,78.3225,62.06,0.1266,3.84,41.047619,0.213582],["2026-05-14","Spring",1.37,0,40.0498,0,78.3465,62.54,0.1167,3.83,26.919241,0.089282],["2026-05-15","Spring",1.79,0,47.2036,0,78.3704,63.13,0.18,3.81,19.670303,0.069778],["2026-05-16","Spring",1,0,62.9059,0,77,63,0.2261,3.81,10.466285,0.018829],["2026-05-17","Spring",1.94,0,96.4558,37.3796,77.2912,61.62,0.2971,3.8,-11.851698,-0.107625],["2026-05-19","Spring",70.59,1,0,0,68.7322,67.65,0.14,3.79,48.457762,0.30881],["2026-05-20","Spring",72.85,1,3.9748,0,60.9495,67.6,0.1274,3.77,49.725813,0.313618],["2026-05-21","Spring",59.81,0,26.7143,0,82.7551,63.14,0.15,3.76,27.178156,0.119981],["2026-05-22","Spring",1.3,0,3.7664,0,80.0656,61.51,0.2177,3.77,32.580652,0.201066],["2026-05-23","Spring",1.77,0,77.7757,0,75,63.14,0.22,3.76,3.875875,-0.036336],["2026-05-24","Spring",17.94,0,33.1139,0,74.5772,62.57,0.12,3.74,28.288585,0.11105],["2026-05-25","Spring",0.63,0,96.9927,0,73.401,63.1,0.108,3.74,2.864372,-0.111749],["2026-05-26","Spring",0.93,0,97.5692,0,68,61.91,0.2138,3.73,-3.428019,-0.104062],["2026-05-27","Spring",6.82,0,49.0907,0,72.5374,60.52,0.08,3.72,22.670596,0.033327],["2026-05-28","Spring",16.91,0,13.9877,0,67.3374,62.06,0.1283,3.72,37.443649,0.194441],["2026-05-29","Spring",30.37,0,17.4861,0,74.5246,63.38,0.0984,3.71,35.999662,0.169162],["2026-05-30","Spring",15.65,0,6.7032,0,87.4064,63.76,0.1,3.7,35.83318,0.170769],["2026-05-31","Spring",59.15,0,0,0,82.3074,64.24,0.1186,3.69,39.360327,0.214858],["2026-06-01","Summer",27.47,0,13.902,0,79.7423,62.69,0.1287,3.69,29.619011,0.14921],["2026-06-02","Summer",0.79,0,8.6418,0,79.6418,63.2,0.1288,3.69,32.259885,0.173604],["2026-06-03","Summer",2.4,0,2.5509,0,80.7796,64.1,0.1711,3.68,32.091292,0.201943],["2026-06-04","Summer",1.98,0,11.3036,0,83.8988,63.73,0.13,3.67,29.328053,0.152807],["2026-06-05","Summer",0.93,0,7.7564,0,80.9076,63.71,0.12,3.67,32.523463,0.17397],["2026-06-06","Summer",0.75,0,11.0839,47.6861,77.9161,63.16,0.2192,3.67,22.685723,0.18021],["2026-06-07","Summer",22.33,0,14.5141,0,75.9243,64.08,0.19,3.66,26.938108,0.171183],["2026-06-08","Summer",73.66,1,1.8645,7.1998,77.8645,63.92,0.1493,3.66,33.669689,0.208062],["2026-06-09","Summer",1.47,0,1,0,82.8198,65.34,0.12,3.65,35.321774,0.205224],["2026-06-10","Summer",1.75,0,8.6841,0,84.8947,65.86,0.07,3.65,34.922962,0.173025],["2026-06-11","Summer",84.93,1,0.9544,98.6355,84.8633,67.32,0.1595,3.65,27.941083,0.238447],["2026-06-12","Summer",1.85,0,0,0,86.8449,68.04,0.1596,3.65,33.80553,0.225689],["2026-06-13","Summer",1.8,0,9.7416,0,87.9354,66.95,0.1597,3.64,28.159969,0.174602],["2026-06-14","Summer",1.17,0,9.9739,0,84.9739,66.92,0.13,3.64,31.0065,0.180739],["2026-06-15","Summer",1.85,0,13.5691,0,84.9593,66.21,0.15,3.64,27.673118,0.162023],["2026-06-16","Summer",1.49,0,54.9852,0,83.9852,65.49,0.1099,3.63,12.223494,0.003864],["2026-06-17","Summer",1.73,0,82.1167,0,82.0097,63.32,0.18,3.63,-4.672746,-0.105162],["2026-06-18","Summer",3.18,0,62.9951,0,80.9951,64.22,0.14,3.63,7.019887,-0.026552],["2026-06-19","Summer",7.14,0,81.9849,0,78.9995,64.58,0.07,3.63,4.45993,-0.089933],["2026-06-20","Summer",32.91,0,10,0,77.0035,64.4,0.09,3.63,34.19981,0.175878],["2026-06-21","Summer",12.59,0,32.2434,0,81.0072,64.76,0.1,3.63,22.989796,0.08736],["2026-06-22","Summer",39.03,0,3.1043,0,84.0104,64.58,0.1101,3.63,33.455872,0.182338],["2026-06-23","Summer",78.15,1,0,0.1332,84.0266,64.76,0.1401,3.63,32.96665,0.197178],["2026-06-24","Summer",2.11,0,2.0158,0,83,64.4,0.13,3.63,32.865864,0.188839],["2026-06-25","Summer",1.46,0,10.8568,1.0895,84,64.04,0.16,3.62,26.208907,0.150613],["2026-06-26","Summer",26.23,0,31.7454,0,78.9804,63.67,0.13,3.63,21.184052,0.086544],["2026-06-27","Summer",3.09,0,100,0,84.0209,65.12,0.0902,3.63,-5.845738,-0.163892],["2026-06-28","Summer",2.05,0,36.3473,0,75.0434,63.86,0.0998,3.63,22.720432,0.081901],["2026-06-29","Summer",1.36,0,100,0,73.0664,65.29,0.1798,3.63,-7.536599,-0.122904],["2026-06-30","Summer",3.18,0,98,0,77,64.76,0.17,3.64,-7.566593,-0.131881],["2026-07-01","Summer",51.52,0,100,0,81,64.4,0.1402,3.64,-8.209525,-0.156875],["2026-07-02","Summer",57.75,0,2.3761,0,85.0627,65.29,0.0802,3.65,36.44618,0.190312],["2026-07-03","Summer",31.07,0,23.9218,73.1373,85.0392,66.01,0.1202,3.65,21.15055,0.134994],["2026-07-04","Summer",6.01,0,0,83.9642,82.0358,67.99,0.12,3.66,33.534309,0.253854],["2026-07-05","Summer",1.75,0,9.189,0,84.0315,66.74,0.07,3.66,35.987197,0.184284],["2026-07-06","Summer",5.14,0,0,0,83.0395,67.28,0.1,3.66,38.710573,0.227738],["2026-07-07","Summer",13.33,0,6.9899,0,86.0203,67.1,0.08,3.66,35.835267,0.190303],["2026-07-08","Summer",3.27,0,5,0,89.0067,67.1,0.09,3.67,35.270673,0.190679],["2026-07-09","Summer",59.66,0,0,0,85.0028,65.66,0.13,3.67,35.167312,0.209321],["2026-07-10","Summer",3.93,0,0,58.9411,84.9936,65.84,0.17,3.69,29.986163,0.227426],["2026-07-11","Summer",1.02,0,0,2.0894,80.9809,68.54,0.2002,3.69,34.775665,0.258453],["2026-07-12","Summer",73.61,1,0,22.8607,79.9652,70.35,0.14,3.69,39.173531,0.279256],["2026-07-13","Summer",0.81,0,7.9827,0,83.9654,70.17,0.0998,3.7,38.412599,0.231493],["2026-07-14","Summer",27.61,0,0,0,80.9065,71.61,0.11,3.71,43.622621,0.286371],["2026-07-15","Summer",70.6,1,0,0,69.9701,72.34,0.12,3.71,47.450068,0.327834],["2026-07-16","Summer",73.7,1,0,0,80.8524,70.56,0.18,3.72,38.667175,0.282292],["2026-07-17","Summer",75.18,1,1.0443,0,88.9557,69.28,0.2404,3.73,30.793934,0.246539],["2026-07-18","Summer",34.2,0,0,0,84.8436,70.19,0.1905,3.74,36.891182,0.270452],["2026-07-19","Summer",56.9,0,0,1,81.7584,71.31,0.13,3.74,42.659161,0.287335],["2026-07-20","Summer",80.6,1,0,4.7237,86.6546,71.7,0.13,3.75,41.295192,0.278572],["2026-07-21","Summer",73.18,1,0,0,66.3745,74.01,0.0792,3.75,53.824691,0.35967],["2026-07-22","Summer",65.32,0,0,0,86.9123,71.27,0.09,3.76,44.015546,0.271908],["2026-07-23","Summer",49.85,0,4.5118,1.2929,85.7071,72.55,0.119,3.78,42.180868,0.277463],["2026-07-24","Summer",70.98,1,0.108,0,81.6761,70.4,0.16,3.79,41.607982,0.288513],["2026-07-25","Summer",84.56,1,0,1.7123,83.7626,69.84,0.1788,3.79,39.184571,0.278485],["2026-07-26","Summer",2.96,0,0.8701,9.909,80.7403,73.81,0.19,3.8,42.010828,0.327705],["2026-07-27","Summer",44.81,0,0,15.3829,82.7172,70.96,0.16,3.81,41.430511,0.297351],["2026-07-28","Summer",44.93,0,4.5401,23.7074,81.6934,70.22,0.1285,3.82,41.163225,0.277932],["2026-07-29","Summer",31.83,0,0.828,0,83.6688,69.17,0.1483,3.82,41.32082,0.272036],["2026-07-30","Summer",57.32,0,10.248,0,85.4651,70.29,0.1082,3.84,40.715114,0.24444],["2026-07-31","Summer",76.46,1,0,0,82.426,71.92,0.17,3.84,43.407927,0.310841],["2026-08-01","Summer",3.47,0,0,0,81.9762,72.58,0.148,3.86,46.083715,0.320796],["2026-08-02","Summer",62.24,0,0,0,84.3444,71.22,0.1422,3.86,44.579741,0.299694],["2026-08-03","Summer",3.57,0,0,0,84.5346,71.05,0.11,3.87,46.749883,0.297112],["2026-08-04","Summer",58.49,0,3,0,82.5057,70.07,0.17,3.88,41.926179,0.288313],["2026-08-05","Summer",1.94,0,0,0.738,84.214,71.38,0.2526,3.89,38.543211,0.31396],["2026-08-06","Summer",10.76,0,2.4943,80.1572,82.4457,72.83,0.3045,3.9,31.658099,0.343594],["2026-08-07","Summer",66.94,0,0,0,74.4147,73.2,0.1371,3.91,51.472586,0.358032],["2026-08-08","Summer",78.48,1,0,2.3084,83.0747,73.08,0.0969,3.92,51.032744,0.329878],["2026-08-09","Summer",84.52,1,0,6.9211,76.7017,73.81,0.1768,3.93,48.78621,0.364248],["2026-08-10","Summer",86.59,1,0,3.977,78.318,73.29,0.2502,3.94,43.576439,0.359892],["2026-08-11","Summer",38.33,0,0,0,75.6423,73.28,0.13,3.94,52.462751,0.359813],["2026-08-12","Summer",2.3,0,98.7495,90.5028,77.3748,72.14,0.23,3.95,-2.05788,0.010068],["2026-08-13","Summer",76.49,1,13.7229,100,77.6079,71.31,0.2278,3.97,33.396727,0.313457],["2026-08-14","Summer",49.35,0,34.0354,0,77,71.24,0.1459,3.97,35.928165,0.218525],["2026-08-15","Summer",14.38,0,11.7245,46.7621,79,70.78,0.11,3.98,44.231948,0.296088],["2026-08-16","Summer",61.62,0,1.4457,2.2173,82.5543,71.86,0.06,3.99,54.175857,0.323814],["2026-08-17","Summer",1.04,0,1.3922,1.3922,82.5359,72.39,0.0654,4,54.609903,0.331222],["2026-08-18","Summer",2.87,0,2.5864,0.4827,85.5518,72.49,0.09,4.01,51.882004,0.321775],["2026-08-19","Summer",52.79,0,0,0,80.492,73.31,0.15,4.02,51.890158,0.360163],["2026-08-20","Summer",73.08,1,0,54.3866,82.9585,73.95,0.2204,4.03,44.180544,0.374642],["2026-08-21","Summer",48.55,0,0,51.2236,85.4599,73.87,0.15,4.03,47.91409,0.36114],["2026-08-22","Summer",70.14,1,0,0,81.7614,74.9,0.1244,4.05,55.189558,0.375563],["2026-08-23","Summer",68.42,0,0,0,72.6822,76.41,0.1342,4.05,58.950848,0.418984],["2026-08-24","Summer",37.21,0,9,0,85.2017,74.66,0.16,4.06,47.988668,0.334004],["2026-08-25","Summer",74.01,1,4.6196,0,75.1411,76.07,0.1076,4.06,57.869102,0.391424],["2026-08-26","Summer",74.22,1,8.36,98.72,72.08,78.31,0.2,4.08,48.120688,0.435967],["2026-08-27","Summer",22.3,0,12.6057,100,79,76.88,0.2134,4.08,41.836574,0.386298],["2026-08-28","Summer",59.73,0,1.6813,0,69.6374,79.53,0.2,4.09,58.679129,0.464093],["2026-08-29","Summer",68.99,0,0,0,81.8934,75.94,0.216,4.09,51.266874,0.398038],["2026-08-30","Summer",25.04,0,0,0,83.5534,73.25,0.2545,4.1,46.477344,0.370478],["2026-08-31","Summer",67.54,0,0,0,78.511,71.33,0.09,4.11,57.6737,0.358264],["2026-09-01","Fall",68.17,0,0,0,74.7024,70.39,0.0723,4.11,59.602873,0.412578],["2026-09-02","Fall",49.81,0,0.2126,0,79.2126,68.5,0.12,4.12,53.715696,0.383964],["2026-09-03","Fall",50.97,0,1.618,0,78.191,68.26,0.0619,4.13,57.328135,0.377645],["2026-09-04","Fall",71.28,1,0,0,70.677,69.53,0.07,4.13,61.143601,0.419659],["2026-09-05","Fall",76.44,1,0,3.8843,67.8526,75.41,0.07,4.14,66.676874,0.488895],["2026-09-06","Fall",38.45,0,0,74.8779,57,82.22,0.08,4.15,71.317964,0.604415],["2026-09-07","Fall",65.34,0,0,23.0977,78.1732,80.62,0.09,4.15,64.850058,0.51519],["2026-09-08","Fall",38.84,0,0,0,54,86.91,0.09,4.15,79.573214,0.647609],["2026-09-09","Fall",74.58,1,0,1.8821,61,82.22,0.12,4.16,71.794048,0.583596],["2026-09-10","Fall",75.3,1,4.8901,0,69.9267,77.37,0.11,4.17,63.915303,0.491236],["2026-09-11","Fall",73.26,1,0,0,74.0285,75.37,0.13,4.17,61.728917,0.477872],["2026-09-12","Fall",51.02,0,0.0328,0,79.9918,72.32,0.14,4.18,56.935893,0.431573],["2026-09-13","Fall",53.41,0,0,0,76.9693,71.08,0.12,4.18,58.37259,0.427389],["2026-09-14","Fall",59.1,0,0.2662,0,76,70.18,0.1195,4.18,57.960884,0.420489],["2026-09-15","Fall",41.38,0,0,0,71.8484,70.2,0.17,4.18,56.339826,0.4376],["2026-09-16","Fall",24.53,0,50.1299,0,68.9016,71.62,0.189,4.19,36.349421,0.282368],["2026-09-17","Fall",71.69,1,42.6421,0,71.1211,70.16,0.13,4.19,41.401176,0.284472],["2026-09-18","Fall",41.66,0,12.4252,0,74.1437,69.95,0.13,4.19,52.943213,0.382385],["2026-09-19","Fall",10.42,0,0,23.3405,78.6673,69.74,0.11,4.19,56.366006,0.414114],["2026-09-20","Fall",62.68,0,100,37.961,78,70.37,0.1781,4.2,9.89617,0.069524],["2026-09-21","Fall",47.07,0,86.4606,0,75.9419,70.17,0.1579,4.2,19.666991,0.114852],["2026-09-22","Fall",45.39,0,23.7746,0,79.7658,70.78,0.11,4.2,48.342955,0.332765],["2026-09-24","Fall",71.79,1,0.2794,0,81.4413,71.31,0.2028,4.2,52.131704,0.423629],["2026-09-25","Fall",1.52,0,4.6981,67.6982,85.0943,73.15,0.087,4.2,53.898668,0.419163],["2026-09-26","Fall",75.83,1,0,96.6487,75.027,76.28,0.1065,4.2,58.948494,0.504292],["2026-09-27","Fall",83.26,1,0,100,76.9597,75.93,0.11,4.21,57.88691,0.49751],["2026-09-28","Fall",69.21,0,14.2491,0,76.2618,69.98,0.0763,4.2,55.1775,0.367871],["2026-09-29","Fall",71.26,1,0,0,72.6086,73.86,0.1539,4.2,60.471572,0.473908],["2026-09-30","Fall",70.79,1,4.1354,0,85.1729,70.46,0.1341,4.21,53.225635,0.387162],["2026-10-01","Fall",31.18,0,0,0,82.1287,72.94,0.1,4.21,60.123624,0.433856],["2026-10-02","Fall",70.79,1,0,0,56.4237,82.53,0.0754,4.2,77.840315,0.604378],["2026-10-03","Fall",67.28,0,0,0,26.3976,92.47,0.05,4.2,97.730641,0.793403],["2026-10-04","Fall",69.26,0,0,0,42.4961,85.46,0.06,4.2,86.030617,0.675225],["2026-10-05","Fall",72.3,1,0,0,52.9082,83.6,0.06,4.2,80.896769,0.624827],["2026-10-06","Fall",69.99,0,0,0,55.5445,81.68,0.06,4.19,78.200206,0.596028],["2026-10-07","Fall",70.72,1,0,0,72.0391,79.18,0.08,4.19,69.123579,0.521877],["2026-10-08","Fall",71.38,1,0,0,79.8258,75.77,0.0541,4.19,65.423284,0.462635],["2026-10-09","Fall",24.96,0,0.3918,0,87.7837,72.72,0.07,4.18,58.781076,0.405868],["2026-10-10","Fall",1.77,0,0,98.7418,93,69.67,0.13,4.18,45.290865,0.382132],["2026-10-11","Fall",1.62,0,95.101,0,80.3502,66.02,0.29,4.18,2.227958,0.033919],["2026-10-12","Fall",46.28,0,13.944,0,74.9888,63.44,0.1733,4.17,43.697915,0.309166],["2026-10-13","Fall",77.08,1,0,0,73.6184,64.59,0.1031,4.17,55.453087,0.370731],["2026-10-14","Fall",71.29,1,0,0,68.289,68.46,0.04,4.16,64.022567,0.419665],["2026-10-15","Fall",74.09,1,0,0,31.9238,78.74,0.0573,4.16,83.695256,0.634117],["2026-10-16","Fall",74.17,1,0,1.7507,20.4986,86.14,0.1275,4.16,88.776286,0.747151],["2026-10-17","Fall",66.94,0,0,0,49.7703,77.78,0.12,4.15,72.260022,0.57205],["2026-10-18","Fall",69.03,0,0,0,60.2104,73.25,0.1,4.15,66.384141,0.493929],["2026-10-19","Fall",69.73,0,0,0,84.3827,71.82,0.1,4.14,56.351851,0.403889],["2026-10-20","Fall",72.25,1,0,0,78.1725,70.46,0.14,4.13,54.677424,0.410263],["2026-10-21","Fall",1.27,0,82.3065,12.6907,94.6921,66.82,0.0885,4.13,13.784641,0.025017],["2026-10-22","Fall",39.79,0,14.0347,0,66,66.69,0.06,4.12,55.075903,0.35286],["2026-10-23","Fall",7.23,0,28.8213,5.2944,72.0585,66.26,0.09,4.11,43.802936,0.277681],["2026-10-24","Fall",67.7,0,0,0,69.1997,69.4,0.06,4.1,61.309738,0.417188],["2026-10-25","Fall",81.37,1,0,61.8923,76.4119,71.66,0.07,4.1,56.259279,0.42885],["2026-10-26","Fall",74.71,1,0.1304,0,78.1304,70.64,0.0407,4.1,60.229739,0.400325],["2026-10-27","Fall",60.97,0,0.2417,2.7557,74.145,67.98,0.081,4.09,56.557411,0.387158],["2026-10-28","Fall",1.11,0,100,86.3179,71.9682,68.89,0.1203,4.08,8.24258,0.057642],["2026-10-29","Fall",0.69,0,100,98.8911,73.0156,67.82,0.19,4.07,1.568711,0.048681],["2026-10-30","Fall",1.51,0,20.9993,40.9863,76.9983,66.56,0.12,4.06,40.091489,0.293297],["2026-10-31","Fall",0.63,0,8.0159,100,86.8728,66.58,0.13,4.06,38.050584,0.321041],["2026-11-01","Fall",61.23,0,26.2534,0,73.9067,65.18,0.05,4.05,44.452638,0.256789],["2026-11-02","Fall",67.93,0,0,0.954,71.4484,66.69,0.05,4.05,57.52689,0.374412],["2026-11-03","Fall",73.84,1,4.6977,73.0605,69.5163,70.26,0.0688,4.04,53.3008,0.410742],["2026-11-04","Fall",72.46,1,1.8508,0,71.6271,68.48,0.0693,4.03,56.243005,0.382495],["2026-11-05","Fall",75.82,1,0,13.205,70.6467,71.59,0.0691,4.02,58.685328,0.423598],["2026-11-06","Fall",74.57,1,0,0.1017,72.5763,72.63,0.059,4.01,59.869904,0.423284],["2026-11-07","Fall",75.67,1,0,0,53.1974,75.15,0.05,4,68.988124,0.505402],["2026-11-08","Fall",74.63,1,0,0,56.1095,76.15,0.05,4,68.703351,0.506384],["2026-11-09","Fall",71.83,1,0,0,66.9095,75.65,0.05,3.99,64.156538,0.466558],["2026-11-10","Fall",72.88,1,0,0,72.4889,74.32,0.05,3.98,60.8509,0.434543],["2026-11-11","Fall",74.63,1,0,0,68.5637,74.44,0.0684,3.98,61.164584,0.448906],["2026-11-12","Fall",1.19,0,14.0539,0.6932,75.7869,71.04,0.1065,3.97,47.287165,0.343151],["2026-11-13","Fall",62.19,0,6.8163,0,69.8975,65.81,0.03,3.96,53.141248,0.32895],["2026-11-14","Fall",59.38,0,43.7125,0,79.8375,65.83,0.08,3.95,30.490129,0.166734],["2026-11-15","Fall",75.52,1,1,1.5934,73.967,67.65,0.078,3.94,51.760383,0.355552],["2026-11-16","Fall",38.96,0,79.0354,0,84.6637,65.27,0.1021,3.93,11.373628,0.016591],["2026-11-17","Fall",72.15,1,5.8949,1.779,61.4528,63.66,0.04,3.93,53.274663,0.332694],["2026-11-18","Fall",71.82,1,19.2292,8.0833,60.0833,65.49,0.0623,3.92,47.419231,0.307645],["2026-11-19","Fall",2.73,0,22.6057,0,90.9475,62.74,0.1424,3.91,27.889279,0.175354],["2026-11-20","Fall",59.4,0,8.7796,0,53.0473,62.41,0.05,3.9,52.670223,0.330879],["2026-11-21","Fall",69.77,0,0,11.7623,28.4984,66.38,0.04,3.89,67.838893,0.477032],["2026-11-22","Fall",27.47,0,3.7712,2.2288,47.2288,66.66,0.0874,3.89,57.255348,0.409947],["2026-11-23","Fall",71.77,1,1.7372,0,58.9488,66.4,0.0574,3.88,55.471502,0.374754],["2026-11-24","Fall",52.02,0,0,0,50.8555,68.36,0.0573,3.87,60.291217,0.423611],["2026-11-25","Fall",71.41,1,0,0,61.0903,69.26,0.07,3.87,56.491476,0.401862],["2026-11-26","Fall",73.68,1,0,20.0477,54.8917,72.35,0.04,3.86,61.517753,0.451352],["2026-11-27","Fall",66.21,0,0,32.9172,60.2606,72.86,0.0972,3.86,55.58547,0.445834],["2026-11-28","Fall",77.71,1,0,71.3541,61.3074,68.92,0.0828,3.84,50.353386,0.405986],["2026-11-29","Fall",29.23,0,2.2868,0,76.2794,67.2,0.0971,3.84,45.888933,0.323187],["2026-11-30","Fall",0.54,0,99.289,100,93.422,66.25,0.08,3.83,-6.908011,-0.074811],["2026-12-01","Winter",0.61,0,70.9303,100,87.093,59.67,0.0587,3.83,17.185195,0.069603],["2026-12-02","Winter",53.27,0,24.0811,0,82.8324,63.52,0.07,3.82,46.108788,0.27155],["2026-12-03","Winter",1.05,0,40.1439,92,75.4149,64.18,0.15,3.81,31.786875,0.262232],["2026-12-04","Winter",72.02,1,9.1944,0,60.7073,61.94,0.04,3.81,60.753788,0.374107],["2026-12-05","Winter",73.85,1,0,0,65.9533,61.57,0.03,3.8,62.819647,0.385188],["2026-12-06","Winter",73.77,1,0,0,56.7085,62.2,0.0371,3.8,66.153218,0.420302],["2026-12-07","Winter",73.51,1,0,0,52.3884,62.46,0.04,3.8,67.70851,0.436301]];
+const D = RAW.map(r => { const o = {}; COLS.forEach((c, i) => o[c] = r[i]); return o; });
+
+const SEASONS = ["Winter","Spring","Summer","Fall"];
+const SC = {Winter:"#1757ac", Spring:"#00a888", Summer:"#d99a00", Fall:"#b8336a"};
+const BANDS = [
+  {key:"Below 60", lo:-Infinity, hi:60, col:"#d9d9d9", txt:"#191919"},
+  {key:"60 to 69", lo:60, hi:70, col:"#f0a060", txt:"#191919"},
+  {key:"70 to 79", lo:70, hi:80, col:"#d9661c", txt:"#ffffff"},
+  {key:"80 to 89", lo:80, hi:90, col:"#a9430a", txt:"#ffffff"}
+];
+const CLOUD = [
+  {key:"Low cloud 0 to 10%", test:v => v <= 10, col:"#84b9f3"},
+  {key:"Low cloud 11 to 50%", test:v => v > 10 && v <= 50, col:"#2370cd"},
+  {key:"Low cloud over 50%", test:v => v > 50, col:"#0e3d7e"}
+];
+const INK = "#191919", INK2 = "#666666", GRID = "#e7e7e7", AXIS = "#c2c2c2";
+const bandOf = s => BANDS.find(b => s >= b.lo && s < b.hi) || BANDS[3];
+
+/* ---------- number helpers ---------- */
+const MINUS = "\u2212";
+const fx = (v, d) => { const s = (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d); return s.replace("-", MINUS); };
+const pct = (v, d = 1) => fx(v * 100, d) + "%";
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+function median(a){ const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function corr(x, y){ const mx = mean(x), my = mean(y); let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < x.length; i++){ const a = x[i] - mx, b = y[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+  return sxy / Math.sqrt(sxx * syy); }
+function fitLine(x, y){ const mx = mean(x), my = mean(y); let sxy = 0, sxx = 0;
+  for (let i = 0; i < x.length; i++){ sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; }
+  const b = sxy / sxx; return {a: my - b * mx, b, x0: Math.min(...x), x1: Math.max(...x)}; }
+const fmtDate = s => { const [y, m, d] = s.split("-").map(Number);
+  return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1] + " " + d + ", " + y; };
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- headline numbers, computed from the embedded rows ---------- */
+const K = {};
+(function(){
+  const n = D.length, sc = D.map(d => d.score);
+  K.n = n.toLocaleString("en-US");
+  const nb = D.filter(d => d.score >= 70).length;
+  K.nBeautiful = nb; K.pctBeautiful = pct(nb / n);
+  K.pctDull = pct(D.filter(d => d.score < 15).length / n);
+  K.mean = fx(mean(sc), 1); K.median = fx(median(sc), 1);
+  K.corrLow = fx(corr(D.map(d => d.low_cloud), sc), 3);
+  K.corrTemp = fx(corr(D.map(d => d.temperature_f), sc), 3);
+  SEASONS.forEach(s => { const g = D.filter(d => d.season === s), gs = g.map(d => d.score);
+    K["n" + s] = g.length; K["med" + s] = fx(median(gs), 1);
+    K["rLow" + s] = fx(corr(g.map(d => d.low_cloud), gs), 3);
+    K["rT" + s] = fx(corr(g.map(d => d.temperature_f), gs), 3); });
+  const res = D.map(d => d.score - d.predicted_score), my = mean(sc);
+  const sse = res.reduce((s, v) => s + v * v, 0), sst = sc.reduce((s, v) => s + (v - my) ** 2, 0);
+  K.r2 = pct(1 - sse / sst); K.rmse = fx(Math.sqrt(sse / n), 2);
+  const yb = D.map(d => d.beautiful), pb = mean(yb);
+  const sseB = D.reduce((s, d) => s + (d.beautiful - d.predicted_probability) ** 2, 0);
+  const sstB = yb.reduce((s, v) => s + (v - pb) ** 2, 0);
+  K.r2lpm = pct(1 - sseB / sstB);
+  let tp = 0, fp = 0, tn = 0, fn = 0;
+  D.forEach(d => { const yes = d.predicted_probability >= 0.5;
+    if (yes && d.beautiful) tp++; else if (yes) fp++; else if (d.beautiful) fn++; else tn++; });
+  Object.assign(K, {tp, fp, tn, fn});
+  K.acc = pct((tp + tn) / n, 2); K.accBase = pct((n - nb) / n, 2);
+  K.outRange = pct(D.filter(d => d.predicted_probability < 0 || d.predicted_probability > 1).length / n, 2);
+  const skip = D.filter(d => d.predicted_probability < 0.2), look = D.filter(d => d.predicted_probability >= 0.4);
+  const fa = look.filter(d => !d.beautiful);
+  K.skipN = skip.length; K.skipB = skip.filter(d => d.beautiful).length;
+  K.lookN = look.length; K.lookB = look.filter(d => d.beautiful).length; K.lookFA = fa.length;
+  K.fa60 = fa.filter(d => d.score >= 60).length; K.fa15 = fa.filter(d => d.score < 15).length;
+  K.faMed = fx(median(fa.map(d => d.score)), 1);
+  document.querySelectorAll("[data-k]").forEach(e => { const v = K[e.dataset.k]; if (v !== undefined) e.textContent = v; });
+})();
+
+/* ---------- scenarios: predictions from the R model output (static report, Table 4) ---------- */
+(function(){
+  const S = [
+    ["Pristine winter", 0, 45, 45, 68, 0.04, "Winter", 3.95, 76.5, 0.547],
+    ["Humid summer marine layer", 90, 0, 92, 64, 0.22, "Summer", 3.70, -11.5, -0.143],
+    ["Warm fall, high cloud only", 0, 80, 60, 76, 0.08, "Fall", 4.15, 65.3, 0.535]];
+  const tb = document.getElementById("scen");
+  S.forEach(([name, L, H, R, T, A, se, De, score, prob]) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${name}</td><td class="n">${L}</td><td class="n">${H}</td><td class="n">${R}</td><td class="n">${T}</td><td class="n">${A.toFixed(2)}</td><td>${se}</td><td class="n">${De.toFixed(2)}</td><td class="n"><b>${fx(score,1)}</b></td><td class="n"><b>${fx(prob,3)}</b></td>`;
+    tb.appendChild(tr);
+  });
+})();
+
+/* ---------- legends ---------- */
+function legend(id, items, line){
+  const el = document.getElementById(id);
+  el.innerHTML = items.map(it => `<span><i class="${line ? "ln" : ""}" style="background:${it.col}"></i>${it.key}</span>`).join("");
+}
+legend("lgBands", BANDS); legend("lgBands2", BANDS);
+
+/* ---------- svg + tooltip helpers ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function E(tag, at, parent){ const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+function T(parent, x, y, str, at = {}){ const t = E("text", Object.assign({x, y, fill: INK2, "font-size": 12}, at), parent); t.textContent = str; return t; }
+const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+function newSvg(host, w, h, label){ host.innerHTML = ""; const s = E("svg", {viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img", "aria-label": label}, host);
+  s.style.fontFamily = "inherit"; return s; }
+const tip = document.getElementById("tip");
+function showTip(cx, cy, html){ tip.innerHTML = html; tip.classList.add("on");
+  const r = tip.getBoundingClientRect(); let x = cx + 14, y = cy + 14;
+  if (x + r.width > innerWidth - 8) x = cx - r.width - 14; if (y + r.height > innerHeight - 8) y = cy - r.height - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px"; }
+function hideTip(){ tip.classList.remove("on"); }
+document.addEventListener("pointerdown", e => { if (!e.target.closest("svg")) hideTip(); });
+window.addEventListener("scroll", () => { if (matchMedia("(hover: hover)").matches) hideTip(); }, {passive: true});
+
+/* hover/tap on nearest point in an svg */
+function nearest(svg, pts, html, ring){
+  const hi = E("circle", {r: 6, fill: "none", stroke: INK, "stroke-width": 1.6, visibility: "hidden", "pointer-events": "none"}, svg);
+  function move(e){
+    const r = svg.getBoundingClientRect(), k = svg.viewBox.baseVal.width / r.width;
+    const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    let best = null, bd = (e.pointerType === "touch" ? 22 : 14) * k; bd *= bd;
+    for (const p of pts()){ const dx = p.px - x, dy = p.py - y, dd = dx * dx + dy * dy; if (dd < bd){ bd = dd; best = p; } }
+    if (best){ hi.setAttribute("cx", best.px); hi.setAttribute("cy", best.py); hi.setAttribute("visibility", "visible"); showTip(e.clientX, e.clientY, html(best)); }
+    else { hi.setAttribute("visibility", "hidden"); hideTip(); }
+  }
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerdown", move);
+  svg.addEventListener("pointerleave", e => { if (e.pointerType !== "touch"){ hi.setAttribute("visibility", "hidden"); hideTip(); } });
+}
+function markTip(el, html){
+  const f = e => showTip(e.clientX, e.clientY, html());
+  el.addEventListener("pointermove", f); el.addEventListener("pointerdown", f);
+  el.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") hideTip(); });
+}
+function yAxis(g, y, ticks, x0, x1, fs, fmt = v => v){
+  ticks.forEach(v => { E("line", {x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: GRID, "stroke-width": 1}, g);
+    T(g, x0 - 6, y(v) + fs * 0.35, fmt(v), {"text-anchor": "end", "font-size": fs}); });
+}
+function xTicks(g, x, ticks, yb, fs, fmt = v => v){
+  ticks.forEach(v => { E("line", {x1: x(v), x2: x(v), y1: yb, y2: yb + 4, stroke: AXIS}, g);
+    T(g, x(v), yb + 6 + fs, fmt(v), {"text-anchor": "middle", "font-size": fs}); });
+}
+function axisTitle(svg, x, y, str, fs, rot){ const t = T(svg, x, y, str, {"text-anchor": "middle", "font-size": fs, fill: INK2});
+  if (rot) t.setAttribute("transform", `rotate(-90 ${x} ${y})`); return t; }
+function dashed70(g, x0, x1, y){ E("line", {x1: x0, x2: x1, y1: y(70), y2: y(70), stroke: INK, "stroke-width": 1, "stroke-dasharray": "4 3"}, g); }
+const fsFor = w => w < 480 ? 11 : 12.5;
+function seasonLabel(s){ return s; }
+function tipRow(k, v){ return `<div><span class="k">${k}:</span> ${v}</div>`; }
+
+/* ======================= Figure 1: histogram explorer ======================= */
+const cutEl = document.getElementById("cut"), selEl = document.getElementById("seasonSel");
+function drawF1(){
+  const host = document.getElementById("c1"), W = host.clientWidth, fs = fsFor(W);
+  const cut = +cutEl.value, season = selEl.value;
+  document.getElementById("cutOut").textContent = cut;
+  const rows = season === "All" ? D : D.filter(d => d.season === season);
+  const nAbove = rows.filter(d => d.score >= cut).length;
+  document.getElementById("sumPct").textContent = pct(nAbove / rows.length);
+  document.getElementById("sumTxt").textContent = `${nAbove} of ${rows.length} ${season === "All" ? "" : season.toLowerCase() + " "}evenings scored ${cut} or higher`;
+  document.getElementById("c1n").textContent = rows.length;
+  const bins = []; for (let lo = 0; lo < 90; lo += 5) bins.push({lo, hi: lo + 5, n: 0});
+  rows.forEach(d => { bins[Math.min(17, Math.floor(d.score / 5))].n++; });
+  const H = W < 480 ? 300 : 340, m = {l: 50, r: 14, t: 14, b: 46};
+  const svg = newSvg(host, W, H, "Histogram of day scores");
+  const ymax = Math.max(...bins.map(b => b.n));
+  const step = ymax > 150 ? 50 : ymax > 60 ? 20 : ymax > 25 ? 10 : 5;
+  const ytop = Math.ceil(ymax * 1.06 / step) * step;
+  const x = scale(0, 100, m.l, W - m.r), y = scale(0, ytop, H - m.b, m.t);
+  const g = E("g", {}, svg);
+  E("rect", {x: x(cut), y: m.t, width: x(100) - x(cut), height: H - m.b - m.t, fill: "#d9661c", "fill-opacity": 0.07}, g);
+  const ticks = []; for (let v = 0; v <= ytop; v += step) ticks.push(v);
+  yAxis(g, y, ticks, m.l, W - m.r, fs);
+  bins.forEach(b => {
+    const band = bandOf(b.lo + 0.01), w = x(b.hi) - x(b.lo);
+    const r = E("rect", {x: x(b.lo) + 0.75, y: y(b.n), width: Math.max(0, w - 1.5), height: y(0) - y(b.n), fill: band.col}, g);
+    const hit = E("rect", {x: x(b.lo), y: m.t, width: w, height: H - m.b - m.t, fill: "transparent"}, g);
+    markTip(hit, () => `<div class="t">Score ${b.lo} up to ${b.hi}</div>` + tipRow("Evenings", b.n) + tipRow("Share", pct(b.n / rows.length)) + tipRow("Band", band.key));
+  });
+  E("line", {x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: AXIS}, g);
+  E("line", {x1: x(cut), x2: x(cut), y1: m.t, y2: y(0), stroke: INK, "stroke-width": 1.2, "stroke-dasharray": "4 3", "pointer-events": "none"}, g);
+  const lx = x(cut) + 6, right = lx + 150 < W - m.r;
+  const ax = right ? lx : x(cut) - 6, anc = right ? "start" : "end";
+  T(g, ax, m.t + fs + 2, `Beautiful (${cut}+)`, {"font-size": fs, fill: INK, "font-weight": 650, "text-anchor": anc, "pointer-events": "none"});
+  T(g, ax, m.t + 2 * fs + 8, `${pct(nAbove / rows.length)} of evenings`, {"font-size": fs, fill: INK2, "text-anchor": anc, "pointer-events": "none"});
+  T(g, ax, m.t + 3 * fs + 12, `(${nAbove} of ${rows.length})`, {"font-size": fs, fill: INK2, "text-anchor": anc, "pointer-events": "none"});
+  const xt = []; for (let v = 0; v <= 100; v += (W < 480 ? 20 : 10)) xt.push(v);
+  xTicks(g, x, xt, y(0), fs);
+  axisTitle(svg, (m.l + W - m.r) / 2, H - 6, "Day score (0 to 100)", fs);
+  axisTitle(svg, 13, (m.t + H - m.b) / 2, "Number of evenings", fs, true);
+}
+cutEl.addEventListener("input", drawF1); selEl.addEventListener("change", drawF1);
+
+/* ======================= Figure 2: season strip plot ======================= */
+const rnd = mulberry32(314);
+const JIT = D.map(() => rnd() * 2 - 1);
+function drawF2(){
+  const host = document.getElementById("c2"), W = host.clientWidth, fs = fsFor(W);
+  const H = W < 480 ? 360 : 400, m = {l: 50, r: W < 480 ? 30 : 40, t: 30, b: 58};
+  const svg = newSvg(host, W, H, "Day score by season, one dot per evening");
+  const y = scale(0, 100, H - m.b, m.t), bw = (W - m.l - m.r) / 4;
+  const g = E("g", {}, svg);
+  yAxis(g, y, [0, 20, 40, 60, 80, 100], m.l, W - m.r, fs);
+  dashed70(g, m.l, W - m.r, y);
+  T(g, W - m.r + 4, y(70) + fs * 0.35, "70+", {"font-size": fs, fill: INK});
+  const pts = [], rad = W < 480 ? 2.1 : 2.7;
+  SEASONS.forEach((s, i) => {
+    const cx = m.l + bw * (i + 0.5), g2 = D.filter(d => d.season === s);
+    const share = g2.filter(d => d.score >= 70).length / g2.length;
+    T(g, cx, m.t - 12, (W < 480 ? "" : "") + Math.round(share * 100) + "% at 70+", {"font-size": fs + 0.5, fill: INK, "font-weight": 700, "text-anchor": "middle"});
+    T(g, cx, H - m.b + fs + 8, s, {"font-size": fs, fill: INK, "text-anchor": "middle"});
+    T(g, cx, H - m.b + 2 * fs + 11, "n = " + g2.length, {"font-size": fs - 1, "text-anchor": "middle"});
+  });
+  D.forEach((d, i) => {
+    const si = SEASONS.indexOf(d.season), px = m.l + bw * (si + 0.5) + JIT[i] * bw * 0.3, py = y(d.score);
+    E("circle", {cx: px, cy: py, r: rad, fill: SC[d.season], "fill-opacity": 0.42}, g);
+    pts.push({px, py, d});
+  });
+  E("line", {x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: AXIS}, g);
+  axisTitle(svg, (m.l + W - m.r) / 2, H - 4, "Season", fs);
+  axisTitle(svg, 13, (m.t + H - m.b) / 2, "Day score (0 to 100)", fs, true);
+  nearest(svg, () => pts, p => `<div class="t">${fmtDate(p.d.date)}</div>` + tipRow("Score", fx(p.d.score, 1)) + tipRow("Season", p.d.season) + tipRow("Band", bandOf(p.d.score).key));
+}
+
+/* ======================= Figure 3: stacked band shares ======================= */
+function drawF3(){
+  const host = document.getElementById("c3"), W = host.clientWidth, fs = fsFor(W);
+  const lab = W < 480 ? 62 : 74, m = {l: lab + 22, r: 14, t: 6, b: 46}, rowH = W < 480 ? 40 : 46;
+  const H = m.t + m.b + rowH * 4;
+  const svg = newSvg(host, W, H, "Score band shares within each season");
+  const x = scale(0, 100, m.l, W - m.r), g = E("g", {}, svg);
+  [0, 20, 40, 60, 80, 100].forEach(v => { E("line", {x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: GRID}, g); });
+  const order = [3, 2, 1, 0];
+  SEASONS.forEach((s, i) => {
+    const rows = D.filter(d => d.season === s), y0 = m.t + i * rowH + rowH * 0.18, h = rowH * 0.64;
+    T(g, m.l - 8, y0 + h / 2 + fs * 0.35, s, {"font-size": fs, fill: INK, "text-anchor": "end"});
+    let acc = 0;
+    order.forEach(bi => {
+      const b = BANDS[bi], c = rows.filter(d => bandOf(d.score) === b).length, sh = c / rows.length * 100;
+      if (!c) return;
+      const rx = x(acc), rw = x(acc + sh) - x(acc);
+      const r = E("rect", {x: rx + 0.5, y: y0, width: Math.max(0, rw - 1), height: h, fill: b.col}, g);
+      if (sh >= 8 && rw > fs * 2.6) T(g, rx + rw / 2, y0 + h / 2 + fs * 0.35, Math.round(sh) + "%", {"font-size": fs, fill: b.txt, "font-weight": 700, "text-anchor": "middle", "pointer-events": "none"});
+      markTip(r, () => `<div class="t">${s}, ${b.key}</div>` + tipRow("Evenings", `${c} of ${rows.length}`) + tipRow("Share", pct(c / rows.length)));
+      acc += sh;
+    });
+  });
+  E("line", {x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: AXIS}, g);
+  xTicks(g, x, [0, 20, 40, 60, 80, 100], H - m.b, fs);
+  axisTitle(svg, (m.l + W - m.r) / 2, H - 6, "Share of evenings in season (%)", fs);
+  axisTitle(svg, 13, (m.t + H - m.b) / 2, "Season", fs, true);
+}
+
+/* ======================= panel helper for figures 4 and 5 ======================= */
+function panels(W, n, gap){ const cols = W >= 620 ? 2 : 1; return {cols, rows: Math.ceil(n / cols)}; }
+
+/* ======================= Figure 4: low cloud by season ======================= */
+const on4 = {Winter: true, Spring: true, Summer: true, Fall: true};
+const fit4 = {}; SEASONS.forEach(s => { const g = D.filter(d => d.season === s); fit4[s] = fitLine(g.map(d => d.low_cloud), g.map(d => d.score)); });
+function toggles(id, items, state, redraw, hint){
+  const el = document.getElementById(id);
+  el.innerHTML = items.map(it => `<button type="button" aria-pressed="${state[it.key]}" data-k="${it.key}"><i style="background:${it.col}"></i>${it.key}</button>`).join("") + `<span class="hint">${hint}</span>`;
+  el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state[b.dataset.k] = !state[b.dataset.k]; b.setAttribute("aria-pressed", state[b.dataset.k]); hideTip(); redraw(); }));
+}
+toggles("tg4", SEASONS.map(s => ({key: s, col: SC[s]})), on4, () => drawF4(), "Tap to show or hide a season");
+function panelFrame(svg, W, H, n, m, gapX, gapY, stripH){
+  const {cols, rows} = panels(W, n);
+  const pw = (W - m.l - m.r - gapX * (cols - 1)) / cols, ph = (H - m.t - m.b - (gapY + stripH) * rows + gapY) / rows;
+  return {cols, rows, pw, ph, at: i => ({x0: m.l + (i % cols) * (pw + gapX), y0: m.t + Math.floor(i / cols) * (ph + gapY + stripH) + stripH})};
+}
+function drawScatterPanels(host, cfg){
+  const W = host.clientWidth, fs = fsFor(W), one = W < 620;
+  const ph0 = one ? 210 : 190, m = {l: 50, r: 12, t: 4, b: 46}, gapX = 36, gapY = 28, stripH = 26;
+  const rows = one ? 4 : 2, H = m.t + m.b + rows * (ph0 + stripH) + (rows - 1) * gapY;
+  const svg = newSvg(host, W, H, cfg.label);
+  const F = panelFrame(svg, W, H, 4, m, gapX, gapY, stripH);
+  const pts = [];
+  SEASONS.forEach((s, i) => {
+    const {x0, y0} = F.at(i), x = scale(cfg.xd[0], cfg.xd[1], x0, x0 + F.pw), y = scale(cfg.yd[0], 100, y0 + F.ph, y0);
+    const g = E("g", {}, svg);
+    T(g, x0, y0 - 8, s, {"font-size": fs + 0.5, fill: INK, "font-weight": 700});
+    const yt = [0, 25, 50, 75, 100];
+    yt.forEach(v => { E("line", {x1: x0, x2: x0 + F.pw, y1: y(v), y2: y(v), stroke: GRID}, g);
+      if (i % F.cols === 0) T(g, x0 - 6, y(v) + fs * 0.35, v, {"text-anchor": "end", "font-size": fs}); });
+    E("line", {x1: x0, x2: x0 + F.pw, y1: y0 + F.ph, y2: y0 + F.ph, stroke: AXIS}, g);
+    cfg.xt.forEach(v => { E("line", {x1: x(v), x2: x(v), y1: y0 + F.ph, y2: y0 + F.ph + 4, stroke: AXIS}, g);
+      T(g, x(v), y0 + F.ph + 6 + fs, v, {"text-anchor": "middle", "font-size": fs}); });
+    dashed70(g, x0, x0 + F.pw, y);
+    cfg.drawPanel(g, s, x, y, pts, W);
+  });
+  const bottom = H - m.b;
+  axisTitle(svg, (m.l + W - m.r) / 2, H - 6, cfg.xTitle, fs);
+  axisTitle(svg, 13, (m.t + bottom) / 2, "Day score (0 to 100)", fs, true);
+  nearest(svg, () => pts.filter(p => p.vis()), cfg.tip);
+}
+function lowYMin(fits){ let lo = 0; fits.forEach(f => { lo = Math.min(lo, f.a + f.b * f.x0, f.a + f.b * f.x1); }); return Math.floor((lo - 4) / 5) * 5; }
+function drawF4(){
+  const host = document.getElementById("c4");
+  const ymin = lowYMin(Object.values(fit4));
+  drawScatterPanels(host, {
+    label: "Day score against low cloud cover within each season", xd: [0, 100], yd: [ymin], xt: [0, 25, 50, 75, 100],
+    xTitle: "Low cloud cover at sunset (%)",
+    drawPanel(g, s, x, y, pts, W){
+      const r = W < 480 ? 2 : 2.4;
+      D.forEach(d => { if (d.season !== s) E("circle", {cx: x(d.low_cloud), cy: y(d.score), r: r * 0.85, fill: "#c9c9c9", "fill-opacity": 0.45}, g); });
+      if (on4[s]){
+        D.forEach(d => { if (d.season === s){ const px = x(d.low_cloud), py = y(d.score);
+          E("circle", {cx: px, cy: py, r, fill: SC[s], "fill-opacity": 0.55}, g); pts.push({px, py, d, vis: () => on4[s]}); } });
+        const f = fit4[s]; E("line", {x1: x(f.x0), y1: y(f.a + f.b * f.x0), x2: x(f.x1), y2: y(f.a + f.b * f.x1), stroke: INK, "stroke-width": 1.8}, g);
+      }
+    },
+    tip: p => `<div class="t">${fmtDate(p.d.date)}</div>` + tipRow("Season", p.d.season) + tipRow("Low cloud", fx(p.d.low_cloud, 0) + "%") + tipRow("Score", fx(p.d.score, 1))
+  });
+}
+
+/* ======================= Figure 5: temperature by season and low cloud group ======================= */
+const on5 = {}; CLOUD.forEach(c => on5[c.key] = true);
+toggles("tg5", CLOUD, on5, () => drawF5(), "Tap to show or hide a group");
+const groupOf = v => CLOUD.find(c => c.test(v));
+const fit5 = {};
+SEASONS.forEach(s => CLOUD.forEach(c => { const g = D.filter(d => d.season === s && c.test(d.low_cloud));
+  if (g.length >= 3) fit5[s + c.key] = fitLine(g.map(d => d.temperature_f), g.map(d => d.score)); }));
+function drawF5(){
+  const host = document.getElementById("c5");
+  const ymin = lowYMin(Object.values(fit5));
+  drawScatterPanels(host, {
+    label: "Day score against sunset temperature within each season, by low cloud group", xd: [48, 95], yd: [ymin], xt: [50, 60, 70, 80, 90],
+    xTitle: "Temperature at sunset (\u00B0F)",
+    drawPanel(g, s, x, y, pts, W){
+      const r = W < 480 ? 2.1 : 2.5;
+      CLOUD.forEach(c => { if (!on5[c.key]) return;
+        D.forEach(d => { if (d.season === s && c.test(d.low_cloud)){ const px = x(d.temperature_f), py = y(d.score);
+          E("circle", {cx: px, cy: py, r, fill: c.col, "fill-opacity": c === CLOUD[0] ? 0.55 : 0.45}, g); pts.push({px, py, d, vis: () => on5[c.key]}); } }); });
+      CLOUD.forEach(c => { const f = fit5[s + c.key]; if (!f || !on5[c.key]) return;
+        E("line", {x1: x(f.x0), y1: y(f.a + f.b * f.x0), x2: x(f.x1), y2: y(f.a + f.b * f.x1), stroke: "#fff", "stroke-width": 4.5, "stroke-linecap": "round"}, g);
+        E("line", {x1: x(f.x0), y1: y(f.a + f.b * f.x0), x2: x(f.x1), y2: y(f.a + f.b * f.x1), stroke: c.col, "stroke-width": 2.2, "stroke-linecap": "round"}, g); });
+    },
+    tip: p => `<div class="t">${fmtDate(p.d.date)}</div>` + tipRow("Season", p.d.season) + tipRow("Temperature", fx(p.d.temperature_f, 1) + " \u00B0F") + tipRow("Low cloud", fx(p.d.low_cloud, 0) + "% (" + groupOf(p.d.low_cloud).key.replace("Low cloud ", "") + ")") + tipRow("Score", fx(p.d.score, 1))
+  });
+}
+
+/* ======================= Figure 6: correlation heat map ======================= */
+/* Lower triangle from the static report (Figure 6), rounded to 2 decimals there.
+   Score column uses the 3 decimal values the report states in text where given. */
+const CVS = ["Day score","Low cloud (%)","Mid cloud (%)","High cloud (%)","Total cloud (%)","Temp (\u00B0F)","Dew point (\u00B0F)","Humidity (%)","Pressure chg (hPa)","Wind (mph)","Visibility (mi)","PM2.5 (\u00B5g/m\u00B3)","Aerosol depth"];
+const CV = ["Day score","Low cloud (%)","Mid cloud (%)","High cloud (%)","Total cloud (%)","Temperature (\u00B0F)","Dew point (\u00B0F)","Humidity (%)","Pressure change (hPa)","Wind speed (mph)","Visibility (miles)","PM2.5 (\u00B5g/m\u00B3)","Aerosol optical depth (no units)"];
+const CM = [
+  [],
+  [-0.501],
+  [-0.18, 0.23],
+  [-0.054, 0.02, 0.32],
+  [-0.356, 0.61, 0.43, 0.74],
+  [0.224, -0.25, -0.10, -0.12, -0.26],
+  [-0.10, -0.02, -0.03, -0.08, -0.10, 0.53],
+  [-0.350, 0.20, 0.06, 0.02, 0.11, -0.19, 0.70],
+  [-0.10, 0.07, -0.18, -0.21, -0.10, 0.18, 0.25, 0.15],
+  [-0.256, 0.30, 0.19, 0.02, 0.19, -0.15, -0.17, -0.01, -0.05],
+  [0.108, -0.12, -0.14, -0.07, -0.11, 0.11, 0.00, -0.12, 0.14, -0.08],
+  [0.171, -0.23, -0.14, 0.17, -0.01, 0.05, -0.06, -0.13, -0.18, -0.38, -0.21],
+  [-0.359, 0.28, 0.03, 0.14, 0.28, -0.07, 0.21, 0.33, 0.17, -0.01, -0.08, 0.23]];
+function hex2rgb(h){ return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function divCol(r){ const lo = hex2rgb("#1b64be"), mid = hex2rgb("#efefef"), hi = hex2rgb("#ec4647");
+  const t = Math.max(-1, Math.min(1, r)), a = t < 0 ? lo : hi, k = Math.abs(t);
+  return "rgb(" + mid.map((v, i) => Math.round(v + (a[i] - v) * k)).join(",") + ")"; }
+(function(){ const el = document.getElementById("lgCorr");
+  el.innerHTML = `<span style="display:flex;align-items:center;gap:8px">Correlation (r) <span style="color:${INK2}">${MINUS}1</span><span style="display:inline-block;width:150px;height:10px;border-radius:2px;background:linear-gradient(90deg,${divCol(-1)},${divCol(0)},${divCol(1)})"></span><span style="color:${INK2}">+1</span></span>`; })();
+const short = v => { const s = v.toFixed(2).replace(/^(-?)0\./, "$1."); return s.replace("-", MINUS); };
+function drawF6(){
+  const host = document.getElementById("c6"), W = host.clientWidth, fs = fsFor(W);
+  const narrow = W < 560, labW = narrow ? 104 : 196, n = 12, LB = narrow ? CVS : CV;
+  const cell = Math.min(46, (W - labW - 26) / n);
+  const showNum = cell >= 25, lfs = narrow ? 10.5 : 12;
+  const rotH = (narrow ? 84 : 124);
+  const H = 8 + cell * n + rotH + 26, x0 = labW + 18, y0 = 8;
+  const svg = newSvg(host, W, H, "Correlation heat map, lower triangle");
+  const g = E("g", {}, svg);
+  for (let i = 1; i <= n; i++){
+    const yy = y0 + (i - 1) * cell;
+    T(g, x0 - 8, yy + cell / 2 + lfs * 0.35, LB[i], {"font-size": lfs, fill: i === 1 ? INK : INK2, "text-anchor": "end"});
+    for (let j = 0; j < i; j++){
+      const r = CM[i][j], xx = x0 + j * cell;
+      const rc = E("rect", {x: xx + 0.5, y: yy + 0.5, width: cell - 1, height: cell - 1, fill: divCol(r), rx: 1.5}, g);
+      if (showNum) T(g, xx + cell / 2, yy + cell / 2 + (fs - 1.5) * 0.35, short(r), {"font-size": Math.min(fs - 1, cell * 0.3), fill: Math.abs(r) > 0.55 ? "#fff" : INK, "text-anchor": "middle", "pointer-events": "none"});
+      markTip(rc, () => `<div class="t">${CV[i]} \u00D7 ${CV[j]}</div>` + tipRow("r", (Math.round(r * 1000) % 10 !== 0 ? r.toFixed(3) : r.toFixed(2)).replace("-", MINUS)) + tipRow("n", "953 days"));
+    }
+  }
+  for (let j = 0; j < n; j++){
+    const xx = x0 + j * cell + cell / 2, yy = y0 + n * cell + 8;
+    const t = T(g, xx, yy, LB[j], {"font-size": lfs, fill: j === 0 ? INK : INK2, "text-anchor": "end"});
+    t.setAttribute("transform", `rotate(-45 ${xx} ${yy})`);
+  }
+  axisTitle(svg, x0 + n * cell / 2, H - 6, "Variable", fs);
+  axisTitle(svg, 13, y0 + n * cell / 2, "Variable", fs, true);
+  if (!showNum) T(g, x0 + n * cell, y0 + 14, "Tap a cell for r", {"font-size": 11, "text-anchor": "end"});
+}
+
+
+/* ======================= Model refit from embedded rows (same specification as the static report) ======================= */
+function designRow(L, H, R, Tf, A, season, De){ return [1, L, H, R, Tf, A, season === "Spring" ? 1 : 0, season === "Summer" ? 1 : 0, season === "Fall" ? 1 : 0, De]; }
+function ols(X, y){
+  const k = X[0].length, A = Array.from({length: k}, () => new Array(k + 1).fill(0));
+  X.forEach((r, n) => { for (let i = 0; i < k; i++){ for (let j = 0; j < k; j++) A[i][j] += r[i] * r[j]; A[i][k] += r[i] * y[n]; } });
+  for (let c = 0; c < k; c++){ let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < k; r++){ if (r === c) continue; const f = A[r][c] / A[c][c]; for (let j = c; j <= k; j++) A[r][j] -= f * A[c][j]; } }
+  return A.map((r, i) => r[k] / r[i]);
+}
+const XM = D.map(d => designRow(d.low_cloud, d.high_cloud, d.humidity, d.temperature_f, d.aerosol, d.season, d.sun_descent_deg));
+const BS = ols(XM, D.map(d => d.score)), BP = ols(XM, D.map(d => d.beautiful));
+const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+window.__modelCheck = Math.max(...D.map((d, i) => Math.abs(dot(XM[i], BS) - d.predicted_score))).toFixed(4) + "/" + Math.max(...D.map((d, i) => Math.abs(dot(XM[i], BP) - d.predicted_probability))).toFixed(6);
+
+/* ======================= Sunset scene ======================= */
+const SCN = [
+  {name: "Pristine winter", v: {low: 0, high: 45, hum: 45, temp: 68, aer: 0.04, season: "Winter", desc: 3.95}},
+  {name: "Humid summer marine layer", v: {low: 90, high: 0, hum: 92, temp: 64, aer: 0.22, season: "Summer", desc: 3.70}},
+  {name: "Warm fall, high cloud only", v: {low: 0, high: 80, hum: 60, temp: 76, aer: 0.08, season: "Fall", desc: 4.15}}];
+const rng = (k, f) => [Math.min(...D.map(d => d[k])), Math.max(...D.map(d => d[k]))].map(f || (v => v));
+const SL = [
+  {id: "low", label: "Low cloud", unit: "%", min: 0, max: 100, step: 1, fmt: v => v + "%"},
+  {id: "high", label: "High cloud", unit: "%", min: 0, max: 100, step: 1, fmt: v => v + "%"},
+  {id: "hum", label: "Humidity", min: Math.floor(rng("humidity")[0]), max: Math.ceil(rng("humidity")[1]), step: 1, fmt: v => v + "%"},
+  {id: "temp", label: "Temperature", min: Math.floor(rng("temperature_f")[0]), max: Math.ceil(rng("temperature_f")[1]), step: 1, fmt: v => v + " \u00B0F"},
+  {id: "aer", label: "Aerosol optical depth", min: 0.03, max: 0.51, step: 0.01, fmt: v => (+v).toFixed(2)},
+  {id: "desc", label: "Sun descent, sunset to +20 min", min: 3.62, max: 4.21, step: 0.01, fmt: v => (+v).toFixed(2) + "\u00B0"}];
+const SV = Object.assign({}, SCN[0].v);
+(function buildControls(){
+  const ps = document.getElementById("presets");
+  ps.innerHTML = SCN.map((s, i) => `<button type="button" data-i="${i}" aria-pressed="false">${s.name}</button>`).join("");
+  ps.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { Object.assign(SV, SCN[+b.dataset.i].v); syncControls(); updateScene(); }));
+  const box = document.getElementById("sliders");
+  box.innerHTML = `<div class="sl"><label for="sSeason">Season</label><select id="sSeason">${SEASONS.map(s => `<option>${s}</option>`).join("")}</select></div>` +
+    SL.map(s => `<div class="sl"><label for="s_${s.id}">${s.label} <output id="o_${s.id}"></output></label><input id="s_${s.id}" type="range" min="${s.min}" max="${s.max}" step="${s.step}"></div>`).join("");
+  SL.forEach(s => document.getElementById("s_" + s.id).addEventListener("input", e => { SV[s.id] = +e.target.value; updateScene(); }));
+  document.getElementById("sSeason").addEventListener("change", e => { SV.season = e.target.value; updateScene(); });
+  syncControls();
+})();
+function syncControls(){
+  SL.forEach(s => { document.getElementById("s_" + s.id).value = SV[s.id]; });
+  document.getElementById("sSeason").value = SV.season;
+}
+function predict(v){ const r = designRow(v.low, v.high, v.hum, v.temp, v.aer, v.season, v.desc); return {score: dot(r, BS), prob: dot(r, BP)}; }
+function updateScene(){
+  SL.forEach(s => { document.getElementById("o_" + s.id).textContent = s.fmt(SV[s.id]); });
+  document.querySelectorAll("#presets button").forEach(b => { const p = SCN[+b.dataset.i].v;
+    b.setAttribute("aria-pressed", Object.keys(p).every(k => k === "season" ? p[k] === SV[k] : Math.abs(p[k] - SV[k]) < 1e-9)); });
+  const {score, prob} = predict(SV);
+  document.getElementById("oScore").textContent = fx(score, 1);
+  document.getElementById("oProb").textContent = fx(prob, 3);
+  document.getElementById("oScoreW").textContent = score < 0 || score > 100 ? "Outside 0 to 100: a straight line model limit, not a literal forecast" : "";
+  document.getElementById("oProbW").textContent = prob < 0 || prob > 1 ? "Outside 0 to 1: a straight line model limit, not a literal forecast" : "";
+  const pill = document.getElementById("oPill"), msg = document.getElementById("oMsg");
+  if (prob < 0.2){ pill.className = "pill skip"; pill.textContent = "Skip tonight"; msg.textContent = "Predicted probability below 0.20. Historically the most trustworthy message."; }
+  else if (prob < 0.4){ pill.className = "pill mid"; pill.textContent = "No alert"; msg.textContent = "Between 0.20 and 0.40: the product stays quiet."; }
+  else { pill.className = "pill look"; pill.textContent = "Worth a look"; msg.textContent = "0.40 or higher. Worth a look, not a guarantee."; }
+  sceneTarget = sceneParams(SV, score); kick();
+}
+
+/* scene parameters (all 0 to 1) from the inputs and the predicted score */
+const SEASON_TINT = {Winter: [226, 98, 132], Spring: [238, 132, 92], Summer: [242, 158, 84], Fall: [234, 102, 56]};
+function sceneParams(v, score){
+  const n = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  const tint = SEASON_TINT[v.season].map((c, i) => c + (n(v.temp, 51, 93) - 0.5) * [16, 26, -30][i]);
+  return {low: v.low / 100, high: v.high / 100, hum: n(v.hum, 5, 99), aer: n(v.aer, 0.03, 0.51),
+    desc: n(v.desc, 3.62, 4.21), color: n(score, 5, 85), t0: tint[0], t1: tint[1], t2: tint[2]};
+}
+let sceneTarget = null, sceneNow = null, raf = 0;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function kick(){ if (!raf) raf = requestAnimationFrame(stepScene); }
+function stepScene(){
+  raf = 0; if (!sceneTarget) return;
+  if (!sceneNow || reduceMotion) sceneNow = Object.assign({}, sceneTarget);
+  let moving = false;
+  for (const k in sceneTarget){ const d = sceneTarget[k] - sceneNow[k]; if (Math.abs(d) > 0.002){ sceneNow[k] += d * 0.2; moving = true; } else sceneNow[k] = sceneTarget[k]; }
+  drawSky(sceneNow);
+  if (moving) kick();
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const mixC = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+const rgba = (c, a = 1) => `rgba(${c.map(Math.round).join(",")},${a})`;
+const STREAKS = (() => { const r = mulberry32(2026); return Array.from({length: 16}, () => ({x: r(), y: r(), len: 0.18 + r() * 0.34, th: 0.5 + r(), tilt: (r() - 0.5) * 0.08})); })();
+const WAVES = (() => { const r = mulberry32(7); return Array.from({length: 60}, () => ({x: r(), y: r(), w: 0.02 + r() * 0.08})); })();
+function drawSky(p){
+  const cv = document.getElementById("sky"), box = cv.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = box.clientWidth, H = box.clientHeight; if (!W) return;
+  if (cv.width !== Math.round(W * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const hz = H * 0.64, col = p.color * (1 - p.low * 0.85), tint = [p.t0, p.t1, p.t2];
+  const gray = 1 - col;
+  /* sky */
+  const zen = mixC(mixC([30, 46, 96], [44, 40, 92], p.desc), [92, 98, 110], p.low * 0.85);
+  const mid = mixC(mixC([150, 154, 164], tint, col), [152, 154, 160], p.low * 0.6);
+  const hor = mixC(mixC([186, 186, 188], [255, 198, 120], col), [170, 172, 176], p.low * 0.7);
+  let g = c.createLinearGradient(0, 0, 0, hz);
+  g.addColorStop(0, rgba(zen)); g.addColorStop(0.55, rgba(mixC(zen, mid, 0.75))); g.addColorStop(0.85, rgba(mid)); g.addColorStop(1, rgba(hor));
+  c.fillStyle = g; c.fillRect(0, 0, W, hz);
+  /* sun glow, just below the horizon */
+  const sx = W * 0.42, glowA = 0.75 * col * (1 - p.low);
+  g = c.createRadialGradient(sx, hz + 4, 2, sx, hz + 4, W * 0.42);
+  g.addColorStop(0, rgba([255, 226, 160], glowA)); g.addColorStop(0.35, rgba(tint, glowA * 0.55)); g.addColorStop(1, rgba(tint, 0));
+  c.fillStyle = g; c.fillRect(0, 0, W, hz);
+  /* high cloud: thin streaks lit from below */
+  const nS = Math.round(p.high * STREAKS.length);
+  const lit = mixC([128, 128, 138], mixC(tint, [255, 170, 150], 0.25), col), dark = mixC([96, 98, 110], [120, 70, 90], col * 0.6);
+  for (let i = 0; i < nS; i++){
+    const s = STREAKS[i], y = hz * (0.12 + s.y * 0.6), x = W * (s.x * 1.2 - 0.1), L = W * s.len, th = (3 + 7 * s.th) * (0.6 + p.high * 0.6);
+    c.save(); c.translate(x, y); c.rotate(s.tilt);
+    for (let k = 3; k >= 1; k--){ c.beginPath(); c.ellipse(0, 0, L * (0.5 + k * 0.08), th * k * 0.55, 0, 0, Math.PI * 2);
+      c.fillStyle = rgba(k === 1 ? lit : mixC(lit, dark, 0.4), (0.18 + 0.32 * p.high) / k); c.fill(); }
+    c.restore();
+  }
+  /* haze from humidity and aerosol */
+  const haze = 0.45 * p.hum + 0.55 * p.aer;
+  g = c.createLinearGradient(0, hz * 0.45, 0, hz);
+  g.addColorStop(0, rgba([214, 204, 190], 0)); g.addColorStop(1, rgba(mixC([214, 204, 190], hor, 0.4), 0.55 * haze));
+  c.fillStyle = g; c.fillRect(0, hz * 0.45, W, hz * 0.55);
+  /* marine layer: flat gray deck from the horizon up */
+  if (p.low > 0.01){
+    c.fillStyle = rgba([120, 124, 132], p.low * 0.35); c.fillRect(0, 0, W, hz);
+    const top = hz - hz * (0.12 + 0.5 * p.low);
+    g = c.createLinearGradient(0, top, 0, hz);
+    g.addColorStop(0, rgba([150, 153, 160], 0.0)); g.addColorStop(0.18, rgba([146, 149, 156], 0.9 * p.low)); g.addColorStop(1, rgba([128, 131, 138], Math.min(1, 1.1 * p.low)));
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, hz);
+    for (let x = 0; x <= W; x += 8) c.lineTo(x, top + Math.sin(x / 37) * 3 + Math.sin(x / 13) * 1.5);
+    c.lineTo(W, hz); c.closePath(); c.fill();
+  }
+  /* ocean */
+  g = c.createLinearGradient(0, hz, 0, H);
+  g.addColorStop(0, rgba(mixC(hor, [60, 70, 92], 0.55))); g.addColorStop(1, rgba([14, 22, 40]));
+  c.fillStyle = g; c.fillRect(0, hz, W, H - hz);
+  /* sun reflection and glints */
+  const refA = 0.6 * col * (1 - p.low);
+  g = c.createLinearGradient(sx - W * 0.12, 0, sx + W * 0.12, 0);
+  g.addColorStop(0, rgba(tint, 0)); g.addColorStop(0.5, rgba([255, 210, 150], refA)); g.addColorStop(1, rgba(tint, 0));
+  c.fillStyle = g;
+  WAVES.forEach(w => { const y = hz + 3 + w.y * (H - hz) * 0.95, spread = 0.25 + (y - hz) / (H - hz) * 0.6;
+    const x = sx + (w.x - 0.5) * W * spread * 0.5, ww = W * w.w * (0.5 + spread);
+    c.fillRect(x - ww / 2, y, ww, 1.6); });
+  c.fillStyle = rgba([255, 255, 255], 0.05 + 0.05 * gray);
+  WAVES.forEach(w => { c.fillRect(w.x * W, hz + 2 + w.y * (H - hz), W * w.w * 0.6, 1); });
+  /* coastline silhouette */
+  c.fillStyle = rgba(mixC([20, 22, 32], zen, 0.15));
+  c.beginPath(); c.moveTo(W, hz - H * 0.10); c.lineTo(W * 0.86, hz - H * 0.07); c.lineTo(W * 0.80, hz - H * 0.035);
+  c.lineTo(W * 0.74, hz - H * 0.02); c.lineTo(W * 0.70, hz); c.lineTo(W * 0.66, H); c.lineTo(W, H); c.closePath(); c.fill();
+  c.fillStyle = rgba(mixC([40, 42, 56], hor, 0.25), 0.8);
+  c.beginPath(); c.moveTo(0, hz); c.lineTo(0, hz - H * 0.022); c.quadraticCurveTo(W * 0.09, hz - H * 0.03, W * 0.2, hz); c.closePath(); c.fill();
+}
+
+/* ======================= Threshold tradeoff ======================= */
+const thrEl = document.getElementById("thr");
+function drawTrade(){
+  const th = +thrEl.value; document.getElementById("thrOut").textContent = th.toFixed(2);
+  const al = D.filter(d => d.predicted_probability >= th), caught = al.filter(d => d.beautiful).length, fa = al.length - caught;
+  document.getElementById("tA").textContent = al.length;
+  document.getElementById("tC").textContent = caught;
+  document.getElementById("tF").textContent = fa;
+  document.getElementById("tF6").textContent = al.filter(d => !d.beautiful && d.score >= 60).length;
+  document.getElementById("tbC").style.width = caught / D.length * 100 + "%";
+  document.getElementById("tbF").style.width = fa / D.length * 100 + "%";
+}
+thrEl.addEventListener("input", drawTrade); drawTrade();
+updateScene();
+
+/* ---------- render + resize ---------- */
+const DRAW = [["c1", drawF1], ["c2", drawF2], ["c3", drawF3], ["c4", drawF4], ["c5", drawF5], ["c6", drawF6]];
+function drawAll(){ DRAW.forEach(([, f]) => { try { f(); } catch (e) { console.error(e); window.__err = (window.__err || "") + e.message + ";"; } }); }
+drawAll();
+let lastW = 0, rt;
+new ResizeObserver(() => { const w = document.querySelector("main").clientWidth; if (Math.abs(w - lastW) < 2) return; lastW = w;
+  clearTimeout(rt); rt = setTimeout(() => { drawAll(); sceneNow = null; kick(); }, 60); }).observe(document.querySelector("main"));
+</script>
+</body>
+</html>
