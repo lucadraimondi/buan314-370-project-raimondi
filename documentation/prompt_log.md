@@ -70,3 +70,5 @@
 - 2026-12-20: King ran source("scripts/run_all.R") in RStudio in a downloaded copy; finished with one harmless warning (snowfall constant 0.0, correlations NA). Software versions recorded (R 4.6.1, ggplot2 4.0.3); q14 heatmap generated. His copy predated the alert-threshold code, so he reran current scripts/06_fit_models.R: 174 alerts, 84 caught, 90 false alarms at 0.40, matching the report. Alert summary committed from his printed output.
 
 - 2026-12-20: King dictated the postmortem; transcribed lightly, sectioned, approved by King ("very nice"), and inserted as documentation/postmortem.md.
+
+- 2026-12-20: King recompiled the static report in Overleaf from the rebuilt zip; verified live interactive link and expanded scorer limitation in the PDF, no recording placeholder. Replaced committed PDF.
