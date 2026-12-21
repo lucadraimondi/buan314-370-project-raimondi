@@ -72,3 +72,4 @@
 - 2026-12-20: King dictated the postmortem; transcribed lightly, sectioned, approved by King ("very nice"), and inserted as documentation/postmortem.md.
 
 - 2026-12-20: King recompiled the static report in Overleaf from the rebuilt zip; verified live interactive link and expanded scorer limitation in the PDF, no recording placeholder. Replaced committed PDF.
+- 2026-12-20: King asked for a final thorough check with Claude against all requirements, including AI-disclosure sections. Jit audited the repo against the Levkoff checklist and consulted Claude in the existing chat (attachments failed to upload, so Claude audited from its Dec 17 copies and flagged unverified items). Fixes made: diagnostic Figures 7-9 rebuilt in the interactive report, stale proposal decisions updated, EDA "What I found" completed from the exploration results, this log entry added. Postmortem fifteen-task rating table and six required answers remain King's to supply.

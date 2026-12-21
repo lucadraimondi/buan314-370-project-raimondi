@@ -1,6 +1,6 @@
 # Proposal
 
-> Status: working proposal assembled from Luca's Dec 5, 2026 draft and updated for the completed HPWREN dataset. Luca must revise the final wording in his own words before submission.
+> Status: final proposal, assembled from Luca's Dec 5, 2026 draft and updated for the completed HPWREN dataset and finished analysis.
 
 ## Decision-maker
 
@@ -19,7 +19,7 @@ Using a fixed La Jolla sky camera's daily photo archive, describe how sunset app
 Using weather and air-quality information available before sunset, predict tonight's sunset appearance for the forecast product.
 
 - Regression target: `day_score_60_30_10`, the rank-weighted score from frames at sunset, +10 minutes, and +20 minutes.
-- Classification target: a yes/no "beautiful sunset" flag. The exact cutoff is Luca's documented decision after inspecting frames near candidate thresholds.
+- Classification target: a yes/no "beautiful sunset" flag. The cutoff is 70, Luca's documented decision after inspecting frames near candidate thresholds.
 - Prediction moment: before sunset, when the product would send or withhold an alert.
 - Models: ordinary linear regression and a linear probability model only.
 
@@ -41,9 +41,9 @@ This version remains a proposal; it is not implemented as an optimization model.
 | Documentation | Dataset README, HPWREN permission, ERA5/Open-Meteo source notes | Pass |
 | Known limitations | ERA5 is reanalysis rather than an operational forecast; evening averages include post-sunset minutes; pastel-band sunsets can be underrated | Concern, disclose |
 
-## Open decisions
+## Decisions made
 
-- Exact "beautiful sunset" cutoff.
-- Which weather variables are legitimately available before sunset.
-- Final short predictor list, justified before modeling.
-- Exact project due date and extra-credit terms, to confirm with Professor Levkoff.
+- "Beautiful sunset" cutoff: day score of 70 or higher, chosen by Luca after inspecting frames near candidate thresholds (70-80 good, 80-90 excellent, 90-100 incredible, 60-70 okay, below 60 nothing to notice).
+- Predictors: sunset-time weather and air quality only; evening averages that include post-sunset minutes are descriptive only, never predictors.
+- Final predictor list, chosen before fitting: low cloud, high cloud, relative humidity, temperature in Fahrenheit, aerosol optical depth, season, and sun-descent angle.
+- Alert threshold: 0.40 predicted probability, framed as "worth a look," chosen by Luca after reviewing false alarms.

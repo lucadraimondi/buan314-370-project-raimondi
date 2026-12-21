@@ -327,6 +327,28 @@ input[type=range]:focus-visible,select:focus-visible,button:focus-visible{outlin
       <tr><td>Actually beautiful</td><td class="n" data-k="fn"></td><td class="n" data-k="tp"></td></tr>
     </tbody></table></div>
 
+  <figure class="fig" id="f7">
+    <p class="flabel">Figure 7</p>
+    <h4>Predicted versus actual score</h4>
+    <p class="sub">Each point is one evening; the diagonal is a perfect prediction.</p>
+    <div class="chart" id="c7"></div>
+    <p class="cap">Source: model predictions on the same 953 days used to fit the model.</p>
+  </figure>
+  <figure class="fig" id="f8">
+    <p class="flabel">Figure 8</p>
+    <h4>Residuals versus predicted score</h4>
+    <p class="sub">Residual is actual minus predicted score; the horizontal line is zero error.</p>
+    <div class="chart" id="c8"></div>
+    <p class="cap">Source: model predictions on the same 953 days used to fit the model.</p>
+  </figure>
+  <figure class="fig" id="f9">
+    <p class="flabel">Figure 9</p>
+    <h4>Predicted probability by actual outcome</h4>
+    <p class="sub">Each point is one evening, jittered within its actual beautiful or not beautiful group.</p>
+    <div class="chart" id="c9"></div>
+    <p class="cap">Source: linear probability model predictions on the same 953 days; values outside 0 to 1 are shown.</p>
+  </figure>
+
   <h3>My interpretation</h3>
   <blockquote>I was surprised by how little the model explains and how low its confidence is. I do not know what else goes into a sunset being beautiful or not. I thought cloud cover would affect the sunset much more, but it is not nearly as much as I expected. I would trust very low predictions more than beautiful predictions. If the model says it is a beautiful sunset tonight, I would take that with a grain of salt.</blockquote>
 </section>
@@ -960,7 +982,26 @@ thrEl.addEventListener("input", drawTrade); drawTrade();
 updateScene();
 
 /* ---------- render + resize ---------- */
-const DRAW = [["c1", drawF1], ["c2", drawF2], ["c3", drawF3], ["c4", drawF4], ["c5", drawF5], ["c6", drawF6]];
+
+/* ======================= Figures 7-9: model diagnostics ======================= */
+function diagScatter(id, pts, xd, yd, xt, yt, label, ref){
+  const host = document.getElementById(id), W = host.clientWidth, fs = fsFor(W), H = Math.max(280, W * 0.58);
+  const m = {l: 52, r: 16, t: 14, b: 46};
+  const svg = newSvg(host, W, H, label);
+  const x = scale(xd[0], xd[1], m.l, W - m.r), y = scale(yd[0], yd[1], H - m.b, m.t);
+  yAxis(svg, y, yd[2], m.l, W - m.r, fs);
+  xTicks(svg, x, xd[2], H - m.b, fs);
+  if (ref === "diag") E("line", {x1: x(Math.max(xd[0], yd[0])), x2: x(Math.min(xd[1], yd[1])), y1: y(Math.max(xd[0], yd[0])), y2: y(Math.min(xd[1], yd[1])), stroke: INK, "stroke-width": 1, "stroke-dasharray": "4 3"}, svg);
+  if (ref === "zero") E("line", {x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: INK, "stroke-width": 1, "stroke-dasharray": "4 3"}, svg);
+  pts.forEach(p => E("circle", {cx: x(p[0]), cy: y(p[1]), r: 2.2, fill: "#d9661c", opacity: 0.45}, svg));
+  axisTitle(svg, (m.l + W - m.r) / 2, H - 6, xt, fs);
+  axisTitle(svg, 14, H / 2, yt, fs, true);
+}
+function drawF7(){ diagScatter("c7", D.map(d => [d.predicted_score, d.score]), [-20, 90, [-20, 0, 20, 40, 60, 80]], [0, 90, [0, 20, 40, 60, 80]], "Predicted score", "Actual score", "Predicted versus actual sunset score", "diag"); }
+function drawF8(){ diagScatter("c8", D.map(d => [d.predicted_score, d.score - d.predicted_score]), [-20, 90, [-20, 0, 20, 40, 60, 80]], [-70, 70, [-60, -30, 0, 30, 60]], "Predicted score", "Residual", "Residuals versus predicted sunset score", "zero"); }
+function drawF9(){ diagScatter("c9", D.map((d, i) => [d.beautiful + ((i * 37) % 41 - 20) / 90, d.predicted_probability]), [-0.45, 1.45, [0, 1]], [-0.3, 1.1, [0, 0.25, 0.5, 0.75, 1]], "Actual: 0 = not beautiful, 1 = beautiful", "Predicted probability", "Predicted probability by actual outcome", "zero"); }
+
+const DRAW = [["c1", drawF1], ["c2", drawF2], ["c3", drawF3], ["c4", drawF4], ["c5", drawF5], ["c6", drawF6], ["c7", drawF7], ["c8", drawF8], ["c9", drawF9]];
 function drawAll(){ DRAW.forEach(([, f]) => { try { f(); } catch (e) { console.error(e); window.__err = (window.__err || "") + e.message + ";"; } }); }
 drawAll();
 let lastW = 0, rt;
