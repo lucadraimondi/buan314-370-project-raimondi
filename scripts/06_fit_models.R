@@ -1,5 +1,5 @@
 # BUAN-314 sunset project: Part 8 predictive models
-# King runs this script. Both models are ordinary linear regression, fitted and
+# Luca runs this script. Both models are ordinary linear regression, fitted and
 # judged on all 953 processed days. No split and no automatic variable selection.
 
 source("scripts/figure_style.R")
@@ -158,7 +158,7 @@ print(confusion)
 print(score_summary)
 print(beautiful_summary)
 
-# King-approved scenarios, Dec 17, 2026. All predictor values are within
+# Luca-approved scenarios, Dec 17, 2026. All predictor values are within
 # the observed ranges; predictions may still fall outside the score/probability scales.
 scenarios <- data.frame(
   scenario = c("Pristine winter", "Humid summer marine layer", "Warm fall, high cloud only"),
@@ -175,7 +175,7 @@ scenarios$predicted_beautiful_probability <- predict(beautiful_model, newdata = 
 write.csv(scenarios, "output/tables/model_scenarios.csv", row.names = FALSE)
 print(scenarios)
 
-# King-approved alert threshold, Dec 17, 2026.
+# Luca-approved alert threshold, Dec 17, 2026.
 alert_threshold <- 0.40
 alert <- model_data$beautiful_predicted_probability >= alert_threshold
 alert_summary <- data.frame(

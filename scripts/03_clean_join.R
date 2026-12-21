@@ -1,6 +1,6 @@
 # BUAN-314 sunset project: clean and join the day-level analysis data
-# King runs this script himself. It does not alter any raw file.
-# Decisions approved by King on 2026-12-16:
+# Luca runs this script himself. It does not alter any raw file.
+# Decisions approved by Luca on 2026-12-16:
 # - Main sample: all 953 photographed days.
 # - Keep the two days missing only the -5 minute frame.
 # - Exclude six completely empty ERA5 columns.

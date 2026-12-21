@@ -51,4 +51,4 @@ This is a BUAN 314-370 course project in exploratory data analysis. Luca Raimond
 
 ## Decision rule
 
-- Do not assume. Ask King before making project decisions, including figure selection, titles/interpretation, variables, thresholds, controls, and design choices that change meaning. Label unapproved choices provisional in logs.
+- Do not assume. Ask Luca before making project decisions, including figure selection, titles/interpretation, variables, thresholds, controls, and design choices that change meaning. Label unapproved choices provisional in logs.

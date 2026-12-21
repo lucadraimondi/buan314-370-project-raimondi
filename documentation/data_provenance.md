@@ -59,7 +59,7 @@ figure without the JPEGs. To audit the scorer itself:
 
 ## Visibility supplement
 
-King approved finding visibility from another source on 2026-12-16 because
+Luca approved finding visibility from another source on 2026-12-16 because
 Open-Meteo ERA5 returned null visibility for all 959 days.
 
 - Source: Iowa Environmental Mesonet ASOS/METAR archive
@@ -79,7 +79,7 @@ Open-Meteo ERA5 returned null visibility for all 959 days.
     but one station gap made the 2025-09-03 value 1,638 minutes old.
   - NKX: 7.8 miles away, elevation 128 m; only 935 days had a usable prior
     value in the initial match.
-- King approved SAN on 2026-12-16: use SAN, taking the latest
+- Luca approved SAN on 2026-12-16: use SAN, taking the latest
   nonmissing observation at or before sunset and retaining its lag in minutes.
   METAR visibility is capped at 10 statute miles in these reports, so 10 means
   at least 10 miles rather than an exact measurement.

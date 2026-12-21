@@ -1,5 +1,5 @@
 # BUAN-314 sunset project: Part 7 figures, ggplot2 redesign
-# Design consultation with Claude, Dec 16, 2026. King runs this script.
+# Design consultation with Claude, Dec 16, 2026. Luca runs this script.
 
 source("scripts/figure_style.R")
 

@@ -9,7 +9,7 @@ vs known 18:40:29; Nov 28, 2026 16:42:57 PST vs known 16:42:59).
 
 - **959 days**: Apr 23, 2024 – Dec 7, 2026.
   - Apr 23, 2024 – Oct 27, 2026: HPWREN archive MP4s (918 days, restored from Glacier
-    at King's request; access window closed Dec 23, 2026).
+    at Luca's request; access window closed Dec 23, 2026).
   - Oct 28 – Dec 7, 2026: recent CDN frames already on disk.
 - **3,810 photo records** expected (959 × 4 = 3,836 slots; 26 missing, see below).
   Final count is in photos.csv.
@@ -45,7 +45,7 @@ day's photo rows for convenience.
   it is there to test whether early frames help.
 - `sun_elevation_deg` — approximate solar elevation at frame time (NOAA approx).
 
-### Scorer (locked Dec 9, 2026, fit to King's own frame rankings)
+### Scorer (locked Dec 9, 2026, fit to Luca's own frame rankings)
 
 Crop top 50% (horizon line), downsample to width 768.
 Warm = hue ≤61° or ≥300°, sat ≥0.18, val ≥0.25. Cool = hue 190–300°, same sat/val.
@@ -95,4 +95,4 @@ burned-in timestamp on each frame and extracting exact target minutes only.
   They asked for digital copies of resulting publications. Archived HPWREN data
   older than 24h is CC BY-NC 4.0.
 - No joins, regressions, or analysis were done in building these files.
-  That part is King's, in R.
+  That part is Luca's, in R.

@@ -103,9 +103,9 @@ These variables are created in `scripts/06_fit_models.R` from the processed anal
 
 | Variable | File | Type | Units | Definition | Source | Missing | Notes |
 |---|---|---|---|---|---|---:|---|
-| `beautiful` | model data (script 06) | integer | 1/0 | 1 if `day_score_60_30_10` is 70 or higher, otherwise 0 | Derived in R from day score; cutoff chosen by King, 2026-12-16 | 0 | Yes/no outcome for the linear probability model; 254 of 953 days coded 1 |
+| `beautiful` | model data (script 06) | integer | 1/0 | 1 if `day_score_60_30_10` is 70 or higher, otherwise 0 | Derived in R from day score; cutoff chosen by Luca, 2026-12-16 | 0 | Yes/no outcome for the linear probability model; 254 of 953 days coded 1 |
 | `temperature_f` | model data (script 06) | numeric | °F | `temperature_2m` converted from Celsius: °F = °C × 9/5 + 32 | Derived in R from Open-Meteo ERA5 temperature | 0 | Part 8 predictor; same information as `temperature_2m`, reported in Fahrenheit |
-| `sun_descent_deg` | model data (script 06) | numeric | degrees | Drop in sun elevation from sunset to 20 minutes after sunset: `sun_elevation_deg` at offset 0 minus `sun_elevation_deg` at offset +20 | Derived in R from `data/raw/photos.csv` solar positions | 0 | Part 8 predictor chosen by King, 2026-12-17; known in advance from date and location; observed range about 3.62 to 4.21 degrees |
+| `sun_descent_deg` | model data (script 06) | numeric | degrees | Drop in sun elevation from sunset to 20 minutes after sunset: `sun_elevation_deg` at offset 0 minus `sun_elevation_deg` at offset +20 | Derived in R from `data/raw/photos.csv` solar positions | 0 | Part 8 predictor chosen by Luca, 2026-12-17; known in advance from date and location; observed range about 3.62 to 4.21 degrees |
 
 ## Excluded from processed analysis files
 

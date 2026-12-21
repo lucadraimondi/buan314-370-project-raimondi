@@ -1,5 +1,5 @@
 # BUAN-314 sunset project: prepare SAN visibility
-# King approved SAN on 2026-12-16.
+# Luca approved SAN on 2026-12-16.
 # For each weather-file date, take the latest nonmissing SAN ASOS visibility
 # observation at or before local sunset. This does not join visibility to the
 # photo outcome or alter the raw weather file.

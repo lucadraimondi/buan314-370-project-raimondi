@@ -1,6 +1,6 @@
 # BUAN-314 sunset project: Part 6 exploration
-# Numbers only. Interpretation remains King's.
-# Input is the processed file King created by running scripts/03_clean_join.R.
+# Numbers only. Interpretation remains Luca's.
+# Input is the processed file Luca created by running scripts/03_clean_join.R.
 
 analysis_path <- "data/processed/analysis_daily.csv"
 if (!file.exists(analysis_path)) {
@@ -323,7 +323,7 @@ target_correlations$abs_correlation <- abs(target_correlations$correlation_with_
 target_correlations <- target_correlations[order(-target_correlations$abs_correlation), ]
 save_table(target_correlations, "q14_correlations_with_day_score.csv")
 
-# Candidate yes/no targets until King chooses the beautiful-sunset cutoff.
+# Candidate yes/no targets until Luca chooses the beautiful-sunset cutoff.
 candidate_drivers <- c(
   "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high",
   "relative_humidity_2m", "dew_point_2m", "temperature_2m",
@@ -384,4 +384,4 @@ cat("\nQ14 strongest correlations with day score\n")
 print(head(target_correlations, 15), row.names = FALSE)
 cat("\nExploration tables written to output/tables/\n")
 cat("Correlation heat map written to output/figures/q14_correlation_heatmap.png\n")
-cat("No interpretation has been added. What I found remains King's.\n")
+cat("No interpretation has been added. What I found remains Luca's.\n")

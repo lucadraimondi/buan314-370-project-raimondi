@@ -15,7 +15,7 @@ All six report figures are rebuilt in HTML with the page's own CSS/JavaScript an
 
 Figure 1 becomes the explorer with two controls:
 
-- Beautiful cutoff slider, 60 to 90, starting at King's cutoff of 70.
+- Beautiful cutoff slider, 60 to 90, starting at Luca's cutoff of 70.
 - Season selector, starting at All seasons.
 
 Changing either control updates the histogram and a summary showing evenings at or above the cutoff as a count and percentage. The embedded data are the 953 daily rows used by R, exported to JSON so HTML numbers match the R output.

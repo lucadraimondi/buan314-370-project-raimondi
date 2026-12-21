@@ -131,7 +131,7 @@ weather_only_days <- data.frame(
   stringsAsFactors = FALSE
 )
 
-# Missingness by column, retained for King's cleaning decisions.
+# Missingness by column, retained for Luca's cleaning decisions.
 missingness <- rbind(
   data.frame(
     file = "photos.csv",

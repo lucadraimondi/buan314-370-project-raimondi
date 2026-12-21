@@ -2,7 +2,7 @@
 
 Descriptive statement: Using a fixed La Jolla sky camera's daily photo archive, describe how sunset appearance varied across 953 days from April 2024 through December 2026: how often sunsets were colorful, plain, or overcast; how appearance changed by season; and what weather accompanied the best and worst sunsets.
 
-King fills in **What I expect** before the exploration script is run. **What I found** stays blank until he interprets the tables.
+Luca fills in **What I expect** before the exploration script is run. **What I found** stays blank until he interprets the tables.
 
 | # | Sub-question | Variables involved | Summary or comparison | Chart form for Part 7 | What I expect | What I found |
 |---:|---|---|---|---|---|---|
@@ -19,13 +19,13 @@ King fills in **What I expect** before the exploration script is run. **What I f
 | 11 | Does temperature still track sunset score within seasons? | `day_score_60_30_10`, `temperature_2m`, `season`, `month` | Overall and within-season correlations; monthly temperature and score medians | Faceted scatterplot and monthly comparison | Temperature still matters within seasons. | Temperature was positive within every season, so it still tracks score after season is accounted for. |
 | 12 | Are score bands distributed differently across seasons? | Derived score band, `season` | Counts and row percentages for dull/muted/mild/good/vivid bands by season; flag groups under 30 | 100% stacked bars | Spring has the most high-scoring days. | Winter and fall had the largest shares of high score bands; spring and summer had the largest dull shares. |
 | 13 | Do missing frames, unusual scores, or extreme weather values move the main summaries? | `missing_minus_5`, frame scores, main weather drivers | Compare summaries with and without the two missing-−5 days; list extreme score/weather days and counts | Outlier table; no chart unless a pattern matters | Missing frames or extremes do not matter. | The two days missing only the -5 frame do not move the day score, which uses sunset, +10, and +20 frames; extreme days are listed in the Q13 table. |
-| 14 | Which numeric variables move together, and which are most strongly related to sunset score? | All numeric processed variables; yes/no beautiful-sunset target after King chooses cutoff | Full correlation matrix, strongest absolute pairs, and target correlations; state rows used | Correlation heat map | Humidity, visibility, and cloud cover will correlate most strongly with score. | Low cloud correlated most strongly with score (-0.501), ahead of aerosol optical depth and total cloud; humidity also mattered, visibility did not. Full matrix and heat map are in the Q14 outputs. |
+| 14 | Which numeric variables move together, and which are most strongly related to sunset score? | All numeric processed variables; yes/no beautiful-sunset target after Luca chooses cutoff | Full correlation matrix, strongest absolute pairs, and target correlations; state rows used | Correlation heat map | Humidity, visibility, and cloud cover will correlate most strongly with score. | Low cloud correlated most strongly with score (-0.501), ahead of aerosol optical depth and total cloud; humidity also mattered, visibility did not. Full matrix and heat map are in the Q14 outputs. |
 
 ## Guardrails
 
-- Numbers only in the first exploration script; interpretation stays King's.
+- Numbers only in the first exploration script; interpretation stays Luca's.
 - Show the count behind every mean, median, and percentage.
 - Flag groups with fewer than 30 rows.
 - `_avg_pm30` variables may be compared descriptively, but they include post-sunset conditions and must not be described as pre-sunset predictors.
 - Photo-derived score components are not weather predictors.
-- The beautiful-sunset cutoff remains King's decision after inspecting candidate thresholds and frames near them.
+- The beautiful-sunset cutoff remains Luca's decision after inspecting candidate thresholds and frames near them.
