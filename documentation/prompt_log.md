@@ -75,3 +75,5 @@
 - 2026-12-20: Luca asked for a final thorough check with Claude against all requirements, including AI-disclosure sections. Jit audited the repo against the Levkoff checklist and consulted Claude in the existing chat (attachments failed to upload, so Claude audited from its Dec 17 copies and flagged unverified items). Fixes made: diagnostic Figures 7-9 rebuilt in the interactive report, stale proposal decisions updated, EDA "What I found" completed from the exploration results, this log entry added. Postmortem fifteen-task rating table and six required answers remain Luca's to supply.
 
 - 2026-12-20: Luca dictated fifteen-task ratings and the remaining postmortem answers; formatted as task list plus six answers (625 words), approved by Luca, inserted as documentation/postmortem.md. Name rule applied: Luca Raimondi throughout public files and project log.
+
+- 2026-12-20: Luca recompiled the static report in Overleaf after the name cleanup; verified zero "King" mentions, 28 pages, live interactive link present. Replaced committed PDF. Old commit messages left unchanged at Luca's decision.
