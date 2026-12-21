@@ -3,16 +3,20 @@
 Part 9 checkpoint: a fresh copy of this repository, following only the README,
 regenerates the processed data, every table, and every figure with no edits.
 
-## Status: static fresh-copy audit done 2026-12-17; live R run still owed by Luca
+## Status: live R run completed by Luca 2026-12-20
 
 R was not available in the assistant environment where this audit was run
 (`Rscript: command not found`), so the master script could not be executed
 there. The audit below was done on a fresh clone in a temporary folder,
 following the README literally, checking every path the scripts read or write
-against the files actually present. Luca must still run
-`source("scripts/run_all.R")` once in RStudio (ideally in a fresh download)
-and confirm it finishes; that run also generates the two outputs noted below
-and records exact software versions.
+against the files actually present. Luca then ran
+`source("scripts/run_all.R")` in RStudio on 2026-12-20 in a downloaded copy;
+it finished, recorded exact software versions (R 4.6.1, ggplot2 4.0.3), and
+generated the outputs noted below. One harmless warning: snowfall is 0.0
+every day, so its correlations are NA (standard deviation zero). His local
+copy predated the alert-threshold code, so he reran the current
+`scripts/06_fit_models.R` the same evening: 174 alerts, 84 beautiful caught,
+90 false alarms at the 0.40 threshold, matching the report.
 
 ## Static audit results (fresh clone, 2026-12-17)
 
@@ -39,7 +43,7 @@ Path checks:
   install command if it is missing.
 - No script reads anything outside the repository. No absolute paths.
 
-Known gaps the live run must close:
+Gaps the live run closed:
 
 1. `output/tables/alert_threshold_summary.csv` is written by the current
    `scripts/06_fit_models.R` (0.40 threshold) but is not yet committed,
